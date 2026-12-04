@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# inference records, metric caches and anything downloaded
+outputs/
+data/
+*.parquet
+
+# no audio in this repository
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+
+.env

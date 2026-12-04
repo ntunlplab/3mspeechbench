@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "threem"
+version = "0.1.0"
+description = "3MSpeechBench: measuring behavioral consistency of multimodal LLMs across speakers and languages"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    { name = "Sheng-Lun Wei" },
+    { name = "Yu-Ling Liao" },
+    { name = "Hen-Hsen Huang" },
+    { name = "Hsin-Hsi Chen" },
+]
+keywords = ["speech", "benchmark", "multimodal", "audio-llm", "consistency", "multilingual"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Core: scoring records that were already collected (answer parsing, accuracy, C^qa,
+# ROUGE, and the C^sum client, which only talks to an HTTP endpoint).
+dependencies = [
+    "requests>=2.28",
+]
+
+[project.optional-dependencies]
+# Loading the benchmark from the Hugging Face Hub and decoding its audio (needed for inference).
+data = [
+    "datasets>=3.0",
+    "huggingface_hub",
+    "soundfile",
+    "numpy",
+]
+# BERTScore for the summarization tasks (downloads xlm-roberta-large; a GPU is recommended).
+summarization = [
+    "bert-score",
+    "torch",
+]
+# Model back-ends. Gemma 3n and Phi-4-MM use an OpenAI-compatible endpoint and need only `data`.
+voxtral = ["threem[data]", "openai", "mistral_common[audio]>=1.8.1"]
+qwen = ["threem[data]", "vllm", "transformers", "accelerate", "qwen-omni-utils"]
+gemma4 = ["threem[data]", "torch", "transformers", "accelerate", "torchvision", "librosa"]
+# Everything except the local GPU back-ends (qwen, gemma4), whose pins can conflict with each
+# other; Kimi-Audio is installed from its own repository.
+all = ["threem[data,summarization,voxtral]"]
+dev = ["pytest", "threem[all]"]
+
+[project.urls]
+Homepage = "https://github.com/ntunlplab/3mspeechbench"
+Repository = "https://github.com/ntunlplab/3mspeechbench"
+Dataset = "https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite"
+Demo = "https://ntunlplab.github.io/3mspeechbench-demo/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/threem"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

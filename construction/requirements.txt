@@ -1,0 +1,18 @@
+# Scoring only (text_norm.py, asr_metrics.py): Python >= 3.9, no third-party packages.
+pykakasi            # Japanese kana-reading CER
+
+# Audio handling (assembly, dialogue mixing, padding)
+numpy
+soundfile
+pydub               # assemble_mcqa.py; needs ffmpeg for non-WAV input
+
+# TTS (tts_*.py, regenerate.py)
+torch
+chatterbox-tts==0.1.4
+
+# ASR gate (asr_gate.py, regenerate.py); the two systems may need separate environments
+qwen-asr            # Qwen3-ASR
+omnilingual-asr     # Meta Omnilingual ASR
+
+# ASV gate (asv_gate.py, regenerate.py): a checkout of a w2v-BERT 2.0 speaker-verification
+# repository with its hyper-parameter YAML and checkpoint, passed with --sv-repo/--sv-config/--sv-ckpt.

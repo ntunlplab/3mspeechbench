@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use 3MSpeechBench, please cite the paper."
+title: "3MSpeechBench: Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/ntunlplab/3mspeechbench"
+authors:
+  - family-names: Wei
+    given-names: Sheng-Lun
+  - family-names: Liao
+    given-names: Yu-Ling
+  - family-names: Huang
+    given-names: Hen-Hsen
+  - family-names: Chen
+    given-names: Hsin-Hsi
+preferred-citation:
+  type: conference-paper
+  title: "3MSpeechBench: Measuring Behavioral Consistency of Multimodal LLMs across Speakers and Languages"
+  authors:
+    - family-names: Wei
+      given-names: Sheng-Lun
+    - family-names: Liao
+      given-names: Yu-Ling
+    - family-names: Huang
+      given-names: Hen-Hsen
+    - family-names: Chen
+      given-names: Hsin-Hsi
+  collection-title: "International Conference on Learning Representations (ICLR)"
+  year: 2027

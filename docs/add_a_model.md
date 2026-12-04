@@ -97,22 +97,9 @@ default prompts or decoding settings.
 | `voxtral-small` | `mistralai/Voxtral-Small-24B-2507` | vLLM server + `mistral_common` | no | no |
 | `voxtral-mini` | `mistralai/Voxtral-Mini-3B-2507` | vLLM server + `mistral_common` | no | no |
 | `gemma-4-e4b`, `gemma-4-e2b` | `google/gemma-4-E4B-it`, `google/gemma-4-E2B-it` | Transformers | yes | yes |
-| `gemma-3n-e4b`, `gemma-3n-e2b` | `google/gemma-3n-E4B-it`, `google/gemma-3n-E2B-it` | OpenAI-compatible endpoint | yes | yes |
+| `gemma-3n-e4b`, `gemma-3n-e2b` | `google/gemma-3n-E4B-it`, `google/gemma-3n-E2B-it` | vLLM server (OpenAI-compatible API) | yes | yes |
 | `kimi-audio` | `moonshotai/Kimi-Audio-7B-Instruct` | official inference code | no | no |
-| `phi-4-mm` | `microsoft/Phi-4-multimodal-instruct` | OpenAI-compatible endpoint | yes | yes |
+| `phi-4-mm` | `microsoft/Phi-4-multimodal-instruct` | vLLM server (OpenAI-compatible API) | yes | yes |
 
-Notes on how these relate to the paper's runs:
-
-* Qwen3-Omni, Voxtral and Gemma 4 adapters are ported from the inference code of the
-  paper's runs. The Gemma 4 image input (CVQA) was added for this release and has not
-  been run.
-* Gemma 3n and Phi-4-MM use one generic OpenAI-compatible adapter. Point `--base-url`
-  (or `THREEM_BASE_URL`) at a vLLM server, as in the paper, or leave the default
-  NVIDIA API endpoint and set `NV_API_KEY`. Set `THREEM_SERVED_MODEL` if your server
-  uses a different model name. Serving Gemma 3n with vLLM needed each audio window
-  padded to a fixed length in our setup; that server-side configuration is not part
-  of this repository.
-* The Kimi-Audio adapter is written against the official `kimia_infer` API; the script
-  used for the paper's runs was not available when this repository was assembled, so
-  its sampling arguments other than the text temperature (0) are the official
-  example's values.
+How each adapter relates to the paper's runs, including what is known about the
+serving setup and what is an assumption, is in [`reproduction.md`](reproduction.md).

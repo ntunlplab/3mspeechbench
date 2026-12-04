@@ -83,7 +83,7 @@ src/threem/       Python package
 examples/         01_load_data.py · 02_run_inference.py · 03_evaluate.py
 scripts/          run_mcqa.sh · run_summarization.sh · reproduce_tables.sh · render_leaderboard.py
 construction/     benchmark construction: TTS synthesis and ASR / ASV quality gates
-docs/             add_a_model.md · datasheet.md · metrics.md · leaderboard.csv
+docs/             add_a_model.md · datasheet.md · metrics.md · reproduction.md · leaderboard.csv
 tests/            unit tests (pytest)
 assets/           overview.png
 ```
@@ -201,7 +201,9 @@ The script writes `outputs/leaderboard_reproduced.csv` in the format of
 for question answering and 256 for summarization), audio chunking and answer parsing
 follow the paper's runs. Model outputs still depend on the serving stack and library
 versions, and C<sup>sum</sup> depends on the extractor model, so expect small differences;
-[`docs/metrics.md`](docs/metrics.md) lists what was verified and the known gaps.
+[`docs/reproduction.md`](docs/reproduction.md) states, model by model, what is known
+about the paper's serving setup, what this repository implements and what is an
+assumption; [`docs/metrics.md`](docs/metrics.md) lists what was verified for the metrics.
 
 ## Building your own spoken benchmark
 

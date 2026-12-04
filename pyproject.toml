@@ -34,6 +34,7 @@ data = [
     "huggingface_hub",
     "soundfile",
     "numpy",
+    "pillow",
 ]
 # BERTScore for the summarization tasks (downloads xlm-roberta-large; a GPU is recommended).
 summarization = [

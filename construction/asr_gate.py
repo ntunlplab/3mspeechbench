@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""ASR gate: transcribe every synthesised clip with two ASR systems and flag bad items.
+"""ASR gate: transcribe every synthesised clip, score it and flag bad items.
 
-Each clip is transcribed with Qwen3-ASR and Omnilingual ASR and scored against its source
-text (CER for Chinese, Japanese and Korean, WER otherwise). Per clip, the lower of the two
-errors is kept. The error of an item (a question with its four options, an article, or a
-dialogue turn) is the reference-length-weighted mean over its clips. An item is flagged
-for regeneration when that error is at least 0.1, or when a system returned no transcript.
+Each clip is transcribed with Qwen3-ASR and Omnilingual ASR (Qwen3-ASR only for SAMSum) and
+scored against its source text under the scoring profile of its dataset and language
+(``config.RELEASE_PROFILE``; CER for Chinese, Japanese and Korean, WER otherwise). Per clip,
+the lower of the two errors is kept, Qwen3-ASR on ties. The error of an item (a question
+with its four options, an article, or a dialogue turn) is the reference-length-weighted
+mean over its clips. An item is flagged for regeneration when that error is at least 0.1,
+or when a system returned no transcript.
+
+For SAMSum the released value belongs to a rendered dialogue (one male-female pairing):
+give ``--turns``, the speaker lists and ``--out-mixes`` to also write that level.
 
 Input ``--manifest``: the JSONL written by the TTS scripts, one clip per line::
 
@@ -103,26 +108,51 @@ def pad_short_clip(wav: Path, pad_sec: float, tmp_dir: Path) -> Path:
     return out
 
 
-def score_clip(row: dict, hypotheses: Dict[str, Optional[str]]) -> dict:
-    """Score one clip under every available system and merge to the lower error."""
+class Scoring:
+    """How clips of one dataset are scored: profile per language, systems and clip weight."""
+
+    def __init__(self, dataset: str, profile: Optional[str] = None):
+        if dataset not in C.DATASET_LANGUAGES:
+            raise ValueError(f"unknown dataset {dataset!r}; choose from {sorted(C.DATASET_LANGUAGES)}")
+        self.dataset = dataset
+        self.backends = C.RELEASE_BACKENDS[dataset]
+        self.weight = C.RELEASE_CLIP_WEIGHT[dataset]
+        self._override = profile
+        self._warned = set()
+
+    def profile(self, lang: str) -> str:
+        if self._override:
+            return self._override
+        release = C.release_profile(self.dataset, lang)
+        if release in C.UNPORTED_PROFILES and (self.dataset, lang) not in self._warned:
+            self._warned.add((self.dataset, lang))
+            print(f"[warn] the release profile {release} of {self.dataset}/{lang} is not part of this code; "
+                  f"scoring with {C.FALLBACK_PROFILE}, which is stricter")
+        return C.scoring_profile(self.dataset, lang)
+
+
+def score_clip(row: dict, hypotheses: Dict[str, Optional[str]], scoring: Scoring) -> dict:
+    """Score one clip under every system that was run and merge to the lower error."""
+    profile = scoring.profile(row["lang"])
     scored: Dict[str, Optional[dict]] = {}
     for backend, hypothesis in hypotheses.items():
         if hypothesis is None:
             scored[backend] = None
             continue
-        score = asr_metrics.primary_error(row["reference"], hypothesis, row["lang"])
+        score = asr_metrics.primary_error(row["reference"], hypothesis, row["lang"], profile)
         scored[backend] = {**score, "hypothesis": hypothesis}
-    merged = asr_metrics.merge_backends(scored.get("qwen"), scored.get("omni"))
+    ordered = {name: scored[name] for name in ("qwen", "omni") if name in scored}
+    merged = asr_metrics.merge_backends(ordered, scoring.weight)
     out = dict(row)
-    for backend in ("qwen", "omni"):
-        out[f"{backend}_hypothesis"] = None if scored.get(backend) is None else scored[backend]["hypothesis"]
-        out[f"{backend}_error"] = None if scored.get(backend) is None else scored[backend]["error"]
-    out.update(metric=asr_metrics.primary_metric(row["lang"]), error=merged["error"], n=merged["n"],
-               backend=merged["backend"], ok=merged["ok"])
+    for backend, score in ordered.items():
+        out[f"{backend}_hypothesis"] = None if score is None else score["hypothesis"]
+        out[f"{backend}_error"] = None if score is None else score["error"]
+    out.update(metric=asr_metrics.primary_metric(row["lang"]), profile=profile, error=merged["error"],
+               n=merged["n"], backend=merged["backend"], ok=merged["ok"])
     return out
 
 
-def transcribe_and_score(rows: List[dict], backends: list, pad_sec: float = 0.0,
+def transcribe_and_score(rows: List[dict], backends: list, scoring: Scoring, pad_sec: float = 0.0,
                          contexts: Optional[Dict[str, str]] = None) -> List[dict]:
     """Transcribe clips of one language with every backend; a failed backend yields ``None``."""
     if not rows:
@@ -140,7 +170,7 @@ def transcribe_and_score(rows: List[dict], backends: list, pad_sec: float = 0.0,
                 texts = [None] * len(rows)
             for slot, text in zip(hypotheses, texts):
                 slot[backend.name] = text
-    return [score_clip(row, hyp) for row, hyp in zip(rows, hypotheses)]
+    return [score_clip(row, hyp, scoring) for row, hyp in zip(rows, hypotheses)]
 
 
 def aggregate_items(segments: List[dict], threshold: float = C.ASR_ERROR_THRESHOLD) -> List[dict]:
@@ -159,6 +189,21 @@ def aggregate_items(segments: List[dict], threshold: float = C.ASR_ERROR_THRESHO
     return items
 
 
+def aggregate_mixes(segments: List[dict], dialogues: Dict[str, List[dict]], pairings: List[tuple]) -> List[dict]:
+    """SAMSum: one record per dialogue and male-female pairing, from the turn clips of the two voices."""
+    scores = {(seg["item_id"], str(seg["speaker"])): seg for seg in segments}
+    mixes = []
+    for dialogue_id, turns in dialogues.items():
+        for mix_id, male, female in pairings:
+            turn_scores = {(turn["turn_id"], speaker): scores[(f"{dialogue_id}/{turn['turn_id']}", speaker)]
+                           for turn in turns for speaker in (male, female)
+                           if (f"{dialogue_id}/{turn['turn_id']}", speaker) in scores}
+            score = asr_metrics.dialogue_mix_error(turns, turn_scores, male, female)
+            mixes.append({"dialogue_id": dialogue_id, "mix_id": mix_id, "male": male, "female": female,
+                          "metric": "wer", "error": score["error"], "n": score["n"]})
+    return mixes
+
+
 def mcqa_contexts(rows: List[dict]) -> Dict[str, str]:
     """Context per item: the question and its four options, so one-word options are not guessed blindly."""
     by_item: Dict[str, List[str]] = defaultdict(list)
@@ -171,9 +216,13 @@ def mcqa_contexts(rows: List[dict]) -> Dict[str, str]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--dataset", required=True, choices=sorted(C.DATASET_LANGUAGES),
+                        help="selects the scoring profile per language, the ASR systems and the clip weight")
     parser.add_argument("--out-segments", type=Path, required=True)
     parser.add_argument("--out-items", type=Path, required=True)
-    parser.add_argument("--backends", default="qwen,omni", help="comma-separated: qwen, omni")
+    parser.add_argument("--profile", help="score with this profile instead of the dataset's "
+                                          "(see text_norm.PROFILES)")
+    parser.add_argument("--backends", help="comma-separated: qwen, omni (default: the systems used for the dataset)")
     parser.add_argument("--threshold", type=float, default=C.ASR_ERROR_THRESHOLD)
     parser.add_argument("--batch", type=int, default=256, help="clips per transcription round (results are saved after each)")
     parser.add_argument("--pad-silence", type=float, default=0.0,
@@ -182,6 +231,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mcqa-context", action="store_true",
                         help="give Qwen3-ASR the question and its options as decoding context")
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--turns", type=Path, help="SAMSum: the turns JSONL given to tts_dialogue.py")
+    parser.add_argument("--male-speakers", help="SAMSum: comma-separated male speaker ids")
+    parser.add_argument("--female-speakers", help="SAMSum: comma-separated female speaker ids")
+    parser.add_argument("--out-mixes", type=Path, help="SAMSum: write one line per dialogue and pairing")
     return parser.parse_args()
 
 
@@ -192,8 +245,10 @@ def main() -> None:
     todo = [row for row in rows if row["wav"] not in done]
     print(f"[asr] clips={len(rows)} already scored={len(rows) - len(todo)} to do={len(todo)}")
 
+    scoring = Scoring(args.dataset, args.profile)
     if todo:
-        backends = load_backends([b.strip() for b in args.backends.split(",") if b.strip()], args.device)
+        names = [b.strip() for b in args.backends.split(",") if b.strip()] if args.backends else scoring.backends
+        backends = load_backends(list(names), args.device)
         contexts = mcqa_contexts(rows) if args.mcqa_context else None
         by_lang: Dict[str, List[dict]] = defaultdict(list)
         for row in todo:
@@ -202,14 +257,22 @@ def main() -> None:
         with args.out_segments.open("a", encoding="utf-8") as handle:
             for lang_rows in by_lang.values():
                 for start in range(0, len(lang_rows), args.batch):
-                    for scored in transcribe_and_score(lang_rows[start:start + args.batch], backends,
+                    for scored in transcribe_and_score(lang_rows[start:start + args.batch], backends, scoring,
                                                        args.pad_silence, contexts):
                         done[scored["wav"]] = scored
                         handle.write(json.dumps(scored, ensure_ascii=False) + "\n")
                     handle.flush()
 
-    items = aggregate_items([done[row["wav"]] for row in rows if row["wav"] in done], args.threshold)
+    segments = [done[row["wav"]] for row in rows if row["wav"] in done]
+    items = aggregate_items(segments, args.threshold)
     write_jsonl(args.out_items, items)
+    if args.out_mixes:
+        if not (args.turns and args.male_speakers and args.female_speakers):
+            raise SystemExit("--out-mixes needs --turns, --male-speakers and --female-speakers")
+        import tts_dialogue
+        pairings = tts_dialogue.make_pairings(tts_dialogue.speaker_list(args.male_speakers),
+                                              tts_dialogue.speaker_list(args.female_speakers))
+        write_jsonl(args.out_mixes, aggregate_mixes(segments, tts_dialogue.load_dialogues(args.turns), pairings))
     flagged = sum(not item["passed"] for item in items)
     print(f"[asr] items={len(items)} flagged={flagged} (error >= {args.threshold} or a missing transcript)")
 

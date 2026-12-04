@@ -72,6 +72,32 @@ class PipelineTest(unittest.TestCase):
             incomplete = csum.compute(records[:2], "crosssum", "en", Path(tmp), chat=chat, group_size=3, backoff=0)
             self.assertEqual((incomplete["n_items"], incomplete["n_items_skipped"]), (0, 1))
 
+    def test_gap_fill_pass_uses_the_next_temperature(self):
+        seen = []
+
+        def chat(messages, temperature, max_tokens):
+            user = messages[-1]["content"]
+            if "INPUT_JSON" not in user:
+                return json.dumps({})
+            seen.append(temperature)
+            if temperature == 0.0:
+                return "not json"                      # every attempt of the first pass fails
+            payload = json.loads(user.split("INPUT_JSON:\n", 1)[1].split("\n\nReturn ONLY", 1)[0])
+            return json.dumps({"items": [{"id": item["id"], "entities": [], "time_numbers": [],
+                                          "propositions": []} for item in payload["items"]]})
+
+        records = [{"id": "x", "realisation": f"s{i}", "summary": "Nothing."} for i in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            only_zero = csum.compute(records, "crosssum", "en", Path(tmp) / "a", chat=chat, group_size=2,
+                                     extract_temperatures=(0.0,), backoff=0)
+            self.assertEqual((only_zero["n_items"], only_zero["n_items_skipped"]), (0, 1))
+            seen.clear()
+            filled = csum.compute(records, "crosssum", "en", Path(tmp) / "b", chat=chat, group_size=2,
+                                  extract_temperatures=(0.0, 0.1), backoff=0)
+            self.assertEqual(seen, [0.0] * csum.EXTRACT_MAX_ATTEMPTS + [0.1])
+            self.assertEqual((filled["n_items"], filled["n_items_skipped"]), (1, 0))
+        self.assertEqual(csum.PAPER_EXTRACT_TEMPERATURES, (0.0, 0.0, 0.0, 0.1))
+
 
 if __name__ == "__main__":
     unittest.main()

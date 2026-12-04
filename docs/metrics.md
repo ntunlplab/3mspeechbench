@@ -132,10 +132,10 @@ Not reproduced end to end, and possible sources of small differences:
   rules and the response-parsing logic are ported from the code of the paper's run,
   but LLM outputs depend on the served model build. In the paper's run the summary
   ids inside an extraction request were running row numbers of a results table; here
-  they are row numbers within the language's record file. A few hundred summaries
-  whose extraction kept failing at temperature 0 were retried at temperature 0.1 in
-  the paper's run (`csum.compute(..., extract_temperature=0.1)`), and a small number
-  of items remained unscored (about 0.5% of groups).
+  they are row numbers within the language's record file. The extraction passes
+  follow the paper's schedule (three passes at temperature 0, then one at 0.1 for
+  the summaries still failing; `--csum-extract-temperatures`); in the paper's run a
+  small number of items remained unscored (about 0.5% of groups).
 * **BERTScore was not re-run** here; the wrapper calls `bert-score` with the paper's
   arguments.
 * **Parser for CVQA.** The paper used the earlier parser for CVQA and the newer one
@@ -146,3 +146,5 @@ Not reproduced end to end, and possible sources of small differences:
   audio as 16-bit FLAC, and the adapters decode it back to 16-bit WAV. Windows for
   chunking models are cut at the same fixed lengths (25 s for multiple choice, 29 s
   for articles and dialogues) as in the paper's runs.
+
+Model-side differences are listed in [`reproduction.md`](reproduction.md).

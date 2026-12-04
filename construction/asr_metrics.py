@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """WER / CER, the two-system merge and the item-level ASR error (pure Python).
 
-* ``compute_wer_cer``  error rates of one transcript against its reference;
-* ``primary_error``    CER for Chinese, Japanese and Korean, WER for every other language;
-* ``merge_backends``   per segment, the lower error of the two ASR systems;
-* ``item_error``       reference-length-weighted mean of the segment errors of one item.
+* ``compute_wer_cer``     error rates of one transcript against its reference under a scoring profile;
+* ``primary_error``       CER for Chinese, Japanese and Korean, WER for every other language;
+* ``merge_backends``      per clip, the lower error of the ASR systems;
+* ``item_error``          reference-length-weighted mean of the clip errors of one item;
+* ``dialogue_mix_error``  the same over the turns of one rendered dialogue.
 
 Run ``python asr_metrics.py --selftest`` to check the normalisation and the metrics.
 """
@@ -15,15 +16,21 @@ import argparse
 from typing import Dict, Iterable, List, Optional, Sequence
 
 import text_norm
-from config import ASR_ERROR_THRESHOLD, CER_LANGUAGES, get_language
+from config import ASR_ERROR_THRESHOLD, CER_LANGUAGES, get_language, release_profile, scoring_profile
 
 
 def edit_distance(ref: Sequence[str], hyp: Sequence[str]) -> int:
-    """Unit-cost Levenshtein distance with a rolling row (memory O(min(len)))."""
+    """Unit-cost Levenshtein distance; pure Python with a rolling row unless ``editdistance`` is installed."""
     if not ref:
         return len(hyp)
     if not hyp:
         return len(ref)
+    try:  # optional C implementation of the same distance, much faster on whole articles
+        import editdistance
+    except ImportError:
+        pass
+    else:
+        return int(editdistance.eval(ref, hyp))
     a, b = (ref, hyp) if len(hyp) <= len(ref) else (hyp, ref)
     prev = list(range(len(b) + 1))
     cur = [0] * (len(b) + 1)
@@ -41,11 +48,13 @@ def error_rate(ref: Sequence[str], hyp: Sequence[str]) -> float:
     return edit_distance(ref, hyp) / max(1, len(ref))
 
 
-def compute_wer_cer(reference: str, hypothesis: str, lang: str) -> Dict[str, float]:
-    """``wer``/``cer`` and their reference lengths ``wer_N``/``cer_N``."""
+def compute_wer_cer(reference: str, hypothesis: str, lang: str,
+                    profile: str = text_norm.DEFAULT_PROFILE) -> Dict[str, float]:
+    """``wer``/``cer`` and their reference lengths ``wer_N``/``cer_N`` under a scoring profile."""
     get_language(lang)
-    ref_w, hyp_w = text_norm.word_tokens(reference, hypothesis, lang)
-    ref_c, hyp_c = text_norm.char_tokens(reference, hypothesis, lang)
+    reference, hypothesis = text_norm.prepare(reference, hypothesis, lang, profile)
+    ref_w, hyp_w = text_norm.word_tokens(reference, hypothesis, lang, profile)
+    ref_c, hyp_c = text_norm.char_tokens(reference, hypothesis, lang, profile)
     return {
         "wer": error_rate(ref_w, hyp_w), "wer_N": float(len(ref_w)),
         "cer": error_rate(ref_c, hyp_c), "cer_N": float(len(ref_c)),
@@ -56,29 +65,43 @@ def primary_metric(lang: str) -> str:
     return "cer" if lang in CER_LANGUAGES else "wer"
 
 
-def primary_error(reference: str, hypothesis: str, lang: str) -> Dict[str, float]:
-    """``{"error", "n"}`` under the primary metric of the language."""
-    scores = compute_wer_cer(reference, hypothesis, lang)
+def primary_error(reference: str, hypothesis: str, lang: str,
+                  profile: str = text_norm.DEFAULT_PROFILE) -> Dict[str, float]:
+    """``{"error", "n"}`` under the primary metric of the language.
+
+    A Korean profile ending in ``+translit`` forgives Latin-script terms the recogniser wrote
+    in Hangul (``ko_translit.py``); ``strict_error`` then keeps the rate without that tolerance.
+    """
+    if lang == "ko" and (profile or "").endswith(text_norm.TRANSLIT_SUFFIX):
+        import ko_translit
+        scored = ko_translit.score(reference or "", hypothesis or "", profile)
+        return {"error": scored["value"], "n": scored["base_N"], "strict_error": scored["strict_value"]}
+    scores = compute_wer_cer(reference, hypothesis, lang, profile)
     metric = primary_metric(lang)
     return {"error": scores[metric], "n": scores[f"{metric}_N"]}
 
 
-def merge_backends(qwen: Optional[dict], omni: Optional[dict]) -> dict:
-    """Per-segment merge: the system with the lower error wins, Qwen3-ASR on ties.
+def merge_backends(scores: Dict[str, Optional[dict]], weight: str = "winner") -> dict:
+    """Per-clip merge over the ASR systems: the lower error wins, the first listed system on ties.
 
-    Each argument is ``{"error", "n", "hypothesis"}`` or ``None`` when that system returned
-    no transcript. ``ok`` is True only when both systems returned one.
+    ``scores`` maps a system name to ``{"error", "n", "hypothesis"}`` or to ``None`` when that
+    system returned no transcript; list Qwen3-ASR first. A single available transcript is used
+    as it is. ``weight`` chooses the reference length that weights the clip inside its item:
+    ``"winner"`` (the winning transcript's count) or ``"qwen"`` (the Qwen3-ASR count whenever
+    Qwen3-ASR returned a transcript, so a lower clip error can never raise the item error).
+    ``ok`` is True only when every listed system returned a transcript.
     """
-    available = [(name, score) for name, score in (("qwen", qwen), ("omni", omni)) if score is not None]
+    available = [(name, score) for name, score in scores.items() if score is not None]
     if not available:
         return {"error": 1.0, "n": 0.0, "backend": None, "hypothesis": "", "ok": False}
     name, best = min(available, key=lambda pair: pair[1]["error"])
-    return {"error": float(best["error"]), "n": max(float(best["n"]), 0.0), "backend": name,
-            "hypothesis": best.get("hypothesis", ""), "ok": len(available) == 2}
+    n_source = scores["qwen"] if weight == "qwen" and scores.get("qwen") is not None else best
+    return {"error": float(best["error"]), "n": max(float(n_source["n"]), 0.0), "backend": name,
+            "hypothesis": best.get("hypothesis", ""), "ok": len(available) == len(scores)}
 
 
 def item_error(segments: Iterable[dict]) -> Dict[str, float]:
-    """Length-weighted item error: ``sum(error * n) / sum(n)`` over the item's segments."""
+    """Length-weighted item error: ``sum(error * n) / sum(n)`` over the item's clips."""
     segments = list(segments)
     total_n = sum(float(seg["n"]) for seg in segments)
     if total_n == 0:
@@ -87,8 +110,26 @@ def item_error(segments: Iterable[dict]) -> Dict[str, float]:
     return {"error": distance / total_n, "n": total_n}
 
 
+def dialogue_mix_error(turns: Iterable[dict], turn_scores: Dict[tuple, dict],
+                       male: str, female: str) -> Dict[str, float]:
+    """Error of one rendered dialogue (one male-female pairing).
+
+    ``turns`` are ``{"turn_id", "gender"}``; ``turn_scores`` maps ``(turn_id, speaker)`` to the
+    ``{"error", "n"}`` of that speaker's recording of the turn. Each turn contributes the
+    recording of the voice that reads it in this pairing; turns without a score or with an
+    empty reference are left out.
+    """
+    used = []
+    for turn in turns:
+        speaker = male if turn["gender"] == "male" else female
+        score = turn_scores.get((turn["turn_id"], speaker))
+        if score is not None and float(score["n"]) > 0:
+            used.append(score)
+    return item_error(used)
+
+
 def item_passes(error: float, all_ok: bool, threshold: float = ASR_ERROR_THRESHOLD) -> bool:
-    """An item passes when both systems transcribed every segment and its error is below the threshold."""
+    """An item passes when every system transcribed every clip and its error is below the threshold."""
     return bool(all_ok) and error == error and error < threshold
 
 
@@ -141,11 +182,20 @@ def selftest() -> None:
     check("primary metric de", primary_metric("de"), "wer")
     check("primary error en", primary_error("a b c d", "a b d", "en"), {"error": 0.25, "n": 4.0})
 
-    merged = merge_backends({"error": 0.2, "n": 10, "hypothesis": "q"}, {"error": 0.1, "n": 10, "hypothesis": "o"})
-    check("merge takes lower", (merged["error"], merged["backend"], merged["ok"]), (0.1, "omni", True))
-    tie = merge_backends({"error": 0.1, "n": 10, "hypothesis": "q"}, {"error": 0.1, "n": 10, "hypothesis": "o"})
+    q, o = {"error": 0.2, "n": 10, "hypothesis": "q"}, {"error": 0.1, "n": 12, "hypothesis": "o"}
+    merged = merge_backends({"qwen": q, "omni": o})
+    check("merge takes lower", (merged["error"], merged["backend"], merged["n"], merged["ok"]),
+          (0.1, "omni", 12.0, True))
+    check("merge qwen weight", merge_backends({"qwen": q, "omni": o}, weight="qwen")["n"], 10.0)
+    tie = merge_backends({"qwen": {**q, "error": 0.1}, "omni": o})
     check("merge tie prefers qwen", tie["backend"], "qwen")
-    check("merge one missing not ok", merge_backends({"error": 0.0, "n": 3, "hypothesis": "q"}, None)["ok"], False)
+    one = merge_backends({"qwen": {"error": 0.0, "n": 3, "hypothesis": "q"}, "omni": None})
+    check("merge one missing", (one["error"], one["ok"]), (0.0, False))
+    check("merge single system", merge_backends({"qwen": q})["ok"], True)
+    mix = dialogue_mix_error([{"turn_id": "00", "gender": "male"}, {"turn_id": "01", "gender": "female"}],
+                             {("00", "1"): {"error": 0.0, "n": 6}, ("01", "6"): {"error": 0.5, "n": 2},
+                              ("01", "1"): {"error": 1.0, "n": 2}}, "1", "6")
+    check("dialogue mix error", mix, {"error": 0.125, "n": 8.0})
 
     item = item_error([{"error": 0.0, "n": 90}, {"error": 1.0, "n": 10}])
     check("item error weighted", item["error"], 0.1)
@@ -153,12 +203,61 @@ def selftest() -> None:
     check("item below threshold passes", item_passes(0.0999, True), True)
     check("item missing backend fails", item_passes(0.0, False), False)
 
+    # Scoring profiles: numeral parsers and refinements.
+    check("zh v2 digit run", text_norm.normalize_numbers("一九九零年", "zh", "unified_sym_num_zh_phonetic"), "1990年")
+    check("zh v2 sections", text_norm.normalize_numbers("三亿五千万", "zh", "unified_sym_num_zh_phonetic"), "350000000")
+    check("zh canon year", text_norm.zh_num_canon("二零一六年"), text_norm.zh_num_canon("2016年"))
+    check("zh canon mixed unit", text_norm.zh_num_canon("1000万"), text_norm.zh_num_canon("一千万"))
+    check("zh canon percent", text_norm.zh_num_canon("17.4%"), text_norm.zh_num_canon("百分之十七点四"))
+    check("zh cardinal", text_norm.zh_cardinal(2005), "两千零五")
+    check("ko v2 numerals", text_norm.normalize_text("삼억 오천만", "ko", "unified_sym_num_ko_v2"), "350000000")
+    check("ko v2 gloss and vowels", text_norm.normalize_text("개루프(open loop)", "ko", "unified_sym_num_ko_v2"), "게루프")
+    check("ja source note", text_norm.strip_ja_source_note("本文です。（英語記事 Some (nested) headline）"), "本文です。")
+    check("release profile table", (release_profile("crosssum", "ja"), scoring_profile("global_mmlu", "de")),
+          ("unified_sym_num_jasrc", "unified_sym_num"))
+
+    # Real reference/transcript pairs of released clips; the expected values are the released ones.
+    check("release en 1", primary_error("150 years", "One hundred and fifty years.", "en")["error"], 1 / 4)
+    check("release en 2", primary_error("7000 K", "7,000 k.", "en")["error"], 1 / 3)
+    check("release en 3", primary_error("20000 years from now ...", "Two thousand years from now.", "en")["error"], 1 / 5)
+    ko = "unified_sym_num_ko_v2+translit"
+    scored = primary_error("글리코겐 또는 포도당에서 피부르산염 또는 아세틸 CoA.",
+                           "글리코겐 또는 포도당에서 피브르산염 또는 아세틸코아.", "ko", ko)
+    check("release ko acronym forgiven", (scored["error"], scored["n"], scored["strict_error"]), (1 / 24, 24.0, 4 / 24))
+    scored = primary_error("굴곡(Flexion)", "불곡 플렉션.", "ko", ko)
+    check("release ko optional gloss", (scored["error"], scored["n"]), (1 / 9, 2.0))
+    check("release ko numeral", primary_error("다음 근육 중 제1새궁에서 파생된 것은 어느 것입니까?",
+                                              "다음 근육 중 제이세공에서 파생된 것은 어느 것입니까?", "ko", ko)["error"], 2 / 22)
+    check("ko translit off", primary_error("굴곡(Flexion)", "불곡 플렉션.", "ko", "unified_sym_num_ko_v2")["error"], 2.0)
+
+    try:
+        import pypinyin  # noqa: F401
+    except ImportError:
+        print("[skip] Chinese pinyin CER (pypinyin not installed)")
+    else:
+        zh = "unified_sym_num_zh_phonetic"
+        check("release zh pinyin letters", primary_error("咀嚼肌、二腹肌前腹、二腹肌后腹", "雪娟机二夫机前赴二夫机后复", "zh", zh),
+              {"error": 7 / 39, "n": 39.0})
+        check("zh homophone letters", primary_error("她做了", "他作了", "zh", zh)["error"], 0.0)
+        check("zh homophone syllables", primary_error("她做了", "他作了", "zh", "unified_sym_num_zhph")["error"], 0.0)
+        check("zh syllable tokens", primary_error("今天天气很好", "今天天汽很好", "zh", "unified_sym_num_zhph"),
+              {"error": 0.0, "n": 6.0})
+        check("zh syllable misread", primary_error("今天天气很好", "今天天七很好", "zh", "unified_sym_num_zhph")["error"], 1 / 6)
+        check("zh syllable numbers", primary_error("2016年有1000万人", "二零一六年有一千万人", "zh", "unified_sym_num_zhph")["error"], 0.0)
+
     try:
         import pykakasi  # noqa: F401
     except ImportError:
         print("[skip] Japanese kana CER (pykakasi not installed)")
     else:
         check("ja kana cer kanji vs kana", compute_wer_cer("猫が好き", "ねこがすき", "ja")["cer"], 0.0)
+        ja = "unified_sym_num_ja"
+        check("release ja 1", primary_error("管内の電流は波長の一次関数である", "管内の電流は波長の1時間数である。", "ja", ja),
+              {"error": 2 / 26, "n": 26.0})
+        check("release ja 2", primary_error("二酸化炭素分圧の低下と水素イオン濃度の上昇",
+                                            "二酸化炭素分圧の低下と水素イオン濃度の上昇を。", "ja", ja)["error"], 1 / 32)
+        check("ja source note ignored", primary_error("雨です。（英語記事 Rain today）", "雨です", "ja",
+                                                      "unified_sym_num_jasrc")["error"], 0.0)
 
     failed = [c for c in checks if not c[1]]
     for name, ok, got, want in checks:
@@ -174,11 +273,15 @@ def main() -> None:
     parser.add_argument("--lang", help="ISO code, with --reference and --hypothesis")
     parser.add_argument("--reference")
     parser.add_argument("--hypothesis")
+    parser.add_argument("--dataset", help="score with the profile of this dataset (config.RELEASE_PROFILE)")
+    parser.add_argument("--profile", help="score with this profile (see text_norm.PROFILES)")
     args = parser.parse_args()
     if args.selftest:
         selftest()
     elif args.lang and args.reference is not None and args.hypothesis is not None:
-        print(compute_wer_cer(args.reference, args.hypothesis, args.lang))
+        profile = args.profile or (scoring_profile(args.dataset, args.lang) if args.dataset
+                                   else text_norm.DEFAULT_PROFILE)
+        print({"profile": profile, **primary_error(args.reference, args.hypothesis, args.lang, profile)})
     else:
         parser.print_help()
 

@@ -57,22 +57,41 @@ def score_mcqa(records: list[dict], parser: str) -> dict:
             "unparsed_rate": acc["unparsed_rate"]}
 
 
+def is_empty_reply(text) -> bool:
+    """True for a missing reply or the placeholder some back-ends store for one."""
+    return text is None or str(text).strip() in ("", parsing.NO_TEXT_OUTPUT)
+
+
 def score_summarization(records: list[dict], dataset: str, lang: str, metrics: list[str],
-                        cache_dir: Path, device: Optional[str]) -> dict:
+                        cache_dir: Path, device: Optional[str],
+                        extract_temperatures: tuple[float, ...] = (0.0, 0.0, 0.0, 0.1)) -> dict:
+    """Corpus scores of one language.
+
+    Empty replies follow the reference implementation: BERTScore keeps the row with
+    a score of 0 (what ``bert-score`` assigns to an empty candidate) and ROUGE leaves
+    the row out. No reply of the paper's nine models was empty on either dataset.
+    """
     out: dict = {"n_items": len({str(r["id"]) for r in records}), "n_rows": len(records)}
-    candidates = [str(r["summary"]) for r in records]
-    references = [str(r["reference"]) for r in records]
+    empty = [is_empty_reply(r.get("summary")) for r in records]
+    out["n_empty"] = sum(empty)
+    kept = [r for r, is_empty in zip(records, empty) if not is_empty]
+    candidates = [str(r["summary"]) for r in kept]
+    references = [str(r["reference"]) for r in kept]
     if "bertscore" in metrics:
-        from .bertscore import bertscore_f1
-        scores = bertscore_f1(candidates, references, device=device)
-        out["bertscore"] = 100.0 * sum(scores) / len(scores)
+        scores = []
+        if kept:
+            from .bertscore import bertscore_f1
+            scores = bertscore_f1(candidates, references, device=device)
+        out["bertscore"] = 100.0 * sum(scores) / len(records)
     if "rouge" in metrics:
         rows = [rouge_mod.rouge(c, r) for c, r in zip(candidates, references)]
         for key in ("rouge1", "rouge2", "rougeL"):
-            out[key] = 100.0 * sum(row[key] for row in rows) / len(rows)
+            out[key] = 100.0 * sum(row[key] for row in rows) / len(rows) if rows else float("nan")
     if "csum" in metrics:
         from . import csum
-        result = csum.compute(records, dataset, lang, cache_dir)
+        result = csum.compute([{**r, "summary": "" if is_empty else r["summary"]}
+                               for r, is_empty in zip(records, empty)],
+                              dataset, lang, cache_dir, extract_temperatures=extract_temperatures)
         out["consistency"] = result["csum"]
         out["csum_items_scored"] = result["n_items"]
         out["csum_items_skipped"] = result["n_items_skipped"]
@@ -93,6 +112,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="'paper' scores only the items evaluated in the paper")
     parser.add_argument("--parser", choices=("auto", "v3", "v1"), default="auto",
                         help="answer parser; auto = v3 for global_mmlu and v1 for cvqa, as in the paper")
+    parser.add_argument("--csum-extract-temperatures", default="0,0,0,0.1",
+                        help="temperatures of the successive C^sum extraction passes over the summaries still "
+                             "without a valid extraction (default: 0,0,0,0.1, the schedule of the paper's run)")
     parser.add_argument("--device", default=None, help="device for BERTScore (default: cuda if available)")
     parser.add_argument("--csv", default=None,
                         help="also append rows in the docs/leaderboard.csv format (model,dataset,language,metric,value)")
@@ -108,6 +130,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         unknown = set(metrics) - set(SUMMARIZATION_METRICS)
         if unknown:
             parser.error(f"unknown summarization metrics: {sorted(unknown)}")
+    try:
+        extract_temperatures = tuple(float(t) for t in args.csum_extract_temperatures.split(",") if t.strip())
+    except ValueError:
+        parser.error("--csum-extract-temperatures takes comma-separated numbers")
     languages = (list(config.DATASET_LANGUAGES[dataset]) if args.lang == "all"
                  else [code.strip() for code in args.lang.split(",")])
 
@@ -125,13 +151,14 @@ def main(argv: Optional[list[str]] = None) -> int:
             results[lang] = score_mcqa(records, answer_parser)
         else:
             cache_dir = Path(args.output_dir) / "_csum" / dataset / args.model / lang
-            results[lang] = score_summarization(records, dataset, lang, metrics, cache_dir, args.device)
+            results[lang] = score_summarization(records, dataset, lang, metrics, cache_dir, args.device,
+                                                extract_temperatures)
     if not results:
         print("no records found; run inference first", file=sys.stderr)
         return 1
 
     columns = [c for c in ("n_items", "n_rows", "accuracy", "bertscore", "consistency", "rouge1", "rouge2",
-                           "rougeL", "accuracy_all", "unparsed_rate", "csum_items_scored", "csum_items_skipped")
+                           "rougeL", "accuracy_all", "unparsed_rate", "n_empty", "csum_items_scored", "csum_items_skipped")
                if any(c in r for r in results.values())]
     averaged = [c for c in columns if not c.startswith("n_") and not c.startswith("csum_items")]
     if args.lang == "all":

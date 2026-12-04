@@ -12,10 +12,13 @@ Input ``--turns``: JSONL, one turn per line; ``id`` ends with the turn index::
 Two steps:
 
 ``synth``  synthesise the turns: ``<turns-dir>/<dialogue_id>/turns/<NN>/<speaker>.wav``.
-           Male turns are read by every male speaker, female turns by every female speaker.
+           Every speaker reads every turn of every dialogue; the pairing step picks the clips.
+           A turn that fits one text segment is generated with guidance weight 0.3, a longer
+           turn with 0.5 per segment (temperature 0.8 in both cases).
 ``mix``    join the turns of each dialogue for every (male, female) pairing, with 0.1 s of
            silence after every turn, as mono 16 kHz:
-           ``<out>/<dialogue_id>/<mix_id>/full.wav`` and ``build.json``.
+           ``<out>/<dialogue_id>/<mix_id>/full.wav`` and ``build.json``. A dialogue is mixed
+           only when every listed speaker has a clip for every one of its turns.
 """
 
 from __future__ import annotations
@@ -37,11 +40,10 @@ def parse_args() -> argparse.Namespace:
     def common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--turns", type=Path, required=True, help="JSONL with dialogue_id, id, gender, text")
         p.add_argument("--turns-dir", type=Path, required=True, help="root of the per-turn clips")
-        p.add_argument("--male-speakers", required=True, help="comma-separated male speaker ids")
-        p.add_argument("--female-speakers", required=True, help="comma-separated female speaker ids")
 
-    synth = sub.add_parser("synth", help="synthesise every turn with the voices of its participant's gender")
+    synth = sub.add_parser("synth", help="synthesise every turn with every listed speaker")
     common(synth)
+    synth.add_argument("--speakers", required=True, help="comma-separated speaker ids (male and female)")
     synth.add_argument("--speakers-dir", type=Path, required=True,
                        help="directory with reference clips: <speakers-dir>/<lang>/<speaker>.wav")
     synth.add_argument("--lang", default="en", choices=sorted(C.LANGUAGES))
@@ -51,6 +53,8 @@ def parse_args() -> argparse.Namespace:
 
     mix = sub.add_parser("mix", help="assemble full dialogues for every male-female pairing")
     common(mix)
+    mix.add_argument("--male-speakers", required=True, help="comma-separated male speaker ids")
+    mix.add_argument("--female-speakers", required=True, help="comma-separated female speaker ids")
     mix.add_argument("--out", type=Path, required=True)
     mix.add_argument("--sample-rate", type=int, default=C.PROMPT_SAMPLE_RATE)
     mix.add_argument("--silence-sec", type=float, default=C.DIALOGUE_TURN_SILENCE_SEC)
@@ -68,11 +72,15 @@ def speaker_list(value: str) -> List[str]:
 def load_dialogues(path: Path) -> Dict[str, List[dict]]:
     """Group turns by dialogue, ordered by the numeric turn index at the end of ``id``."""
     dialogues: Dict[str, List[dict]] = defaultdict(list)
+    seen = set()
     for row in T.read_jsonl(path):
         gender = str(row["gender"]).strip().lower()
         if gender not in {"male", "female"}:
             raise ValueError(f"unexpected gender {row['gender']!r} in turn {row['id']}")
         index = int(str(row["id"]).split("_")[-1])
+        if (str(row["dialogue_id"]), index) in seen:
+            raise ValueError(f"duplicate turn {index} in dialogue {row['dialogue_id']}")
+        seen.add((str(row["dialogue_id"]), index))
         dialogues[str(row["dialogue_id"])].append(
             {"index": index, "turn_id": f"{index:02d}", "gender": gender, "text": str(row.get("text", ""))})
     for turns in dialogues.values():
@@ -91,29 +99,26 @@ def turn_wav(turns_dir: Path, dialogue_id: str, turn_id: str, speaker: str) -> P
 
 def run_synth(args: argparse.Namespace) -> None:
     dialogues = load_dialogues(args.turns)
-    voices = {"male": speaker_list(args.male_speakers), "female": speaker_list(args.female_speakers)}
     model = T.load_tts_model(args.lang, args.device)
     manifest = []
-    for gender, speakers in voices.items():
-        for speaker in speakers:
-            T.prepare_speaker(model, T.reference_clip(args.speakers_dir, args.lang, speaker))
-            for dialogue_id, turns in dialogues.items():
-                for turn in turns:
-                    if turn["gender"] != gender:
+    for speaker in speaker_list(args.speakers):
+        T.prepare_speaker(model, T.reference_clip(args.speakers_dir, args.lang, speaker))
+        for dialogue_id, turns in dialogues.items():
+            for turn in turns:
+                out_path = turn_wav(args.turns_dir, dialogue_id, turn["turn_id"], speaker)
+                if not out_path.exists():
+                    try:
+                        ok = T.synthesize(model, args.lang, turn["text"], out_path, C.DIALOGUE_TTS,
+                                          C.ARTICLE_SEGMENT_SILENCE_SEC,
+                                          single_segment_config=C.DIALOGUE_SINGLE_SEGMENT_TTS)
+                    except Exception as exc:
+                        print(f"[error] {out_path}: {exc}")
+                        ok = False
+                    if not ok:
                         continue
-                    out_path = turn_wav(args.turns_dir, dialogue_id, turn["turn_id"], speaker)
-                    if not out_path.exists():
-                        try:
-                            ok = T.synthesize(model, args.lang, turn["text"], out_path, C.ARTICLE_TTS,
-                                              C.ARTICLE_SEGMENT_SILENCE_SEC)
-                        except Exception as exc:
-                            print(f"[error] {out_path}: {exc}")
-                            ok = False
-                        if not ok:
-                            continue
-                    manifest.append({"lang": args.lang, "speaker": speaker,
-                                     "item_id": f"{dialogue_id}/{turn['turn_id']}", "segment": "turn",
-                                     "wav": str(out_path), "reference": turn["text"]})
+                manifest.append({"lang": args.lang, "speaker": speaker,
+                                 "item_id": f"{dialogue_id}/{turn['turn_id']}", "segment": "turn",
+                                 "wav": str(out_path), "reference": turn["text"]})
     if args.manifest:
         T.write_jsonl(args.manifest, manifest)
 
@@ -188,11 +193,19 @@ def mix_dialogue(dialogue_id: str, turns: List[dict], mix_id: int, male: str, fe
 
 def run_mix(args: argparse.Namespace) -> None:
     dialogues = load_dialogues(args.turns)
-    pairings = make_pairings(speaker_list(args.male_speakers), speaker_list(args.female_speakers))
+    male, female = speaker_list(args.male_speakers), speaker_list(args.female_speakers)
+    pairings = make_pairings(male, female)
     counts: Dict[str, int] = defaultdict(int)
     for dialogue_id, turns in dialogues.items():
-        for mix_id, male, female in pairings:
-            counts[mix_dialogue(dialogue_id, turns, mix_id, male, female, args)] += 1
+        lacking = [str(turn_wav(args.turns_dir, dialogue_id, turn["turn_id"], speaker))
+                   for turn in turns for speaker in male + female
+                   if not turn_wav(args.turns_dir, dialogue_id, turn["turn_id"], speaker).is_file()]
+        if lacking:
+            print(f"[missing] dialogue={dialogue_id}: {len(lacking)} turn clips, e.g. {lacking[0]}")
+            counts["incomplete_dialogue"] += 1
+            continue
+        for mix_id, male_speaker, female_speaker in pairings:
+            counts[mix_dialogue(dialogue_id, turns, mix_id, male_speaker, female_speaker, args)] += 1
     print(f"[mix] dialogues={len(dialogues)} pairings={len(pairings)} {dict(counts)}")
 
 

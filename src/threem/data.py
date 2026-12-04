@@ -50,7 +50,8 @@ class AudioClip:
         """Split into fixed, non-overlapping windows of ``chunk_seconds`` (WAV bytes).
 
         ``None`` or a recording that fits into one window returns the whole
-        recording as a single element.
+        recording as a single element. A trailing window shorter than
+        ``config.MIN_CHUNK_SECONDS`` is dropped.
         """
         samples, rate = self.decode()
         if not chunk_seconds:
@@ -58,8 +59,10 @@ class AudioClip:
         window = int(round(chunk_seconds * rate))
         if len(samples) <= window:
             return [_encode_wav(samples, rate)]
-        return [_encode_wav(samples[start:start + window], rate)
-                for start in range(0, len(samples), window)]
+        windows = [samples[start:start + window] for start in range(0, len(samples), window)]
+        if len(windows) > 1 and len(windows[-1]) < config.MIN_CHUNK_SECONDS * rate:
+            windows.pop()
+        return [_encode_wav(part, rate) for part in windows]
 
 
 def _encode_wav(samples, rate: int) -> bytes:

@@ -7,7 +7,7 @@ decoding is greedy. Gemma 4 takes at most 30 s per audio input, so long
 recordings are sent as consecutive windows.
 
 Environment overrides: ``GEMMA4_MODEL_PATH`` (local checkpoint directory),
-``GEMMA4_DTYPE`` (``float16``).
+``GEMMA4_DTYPE`` (default ``bfloat16``, the precision of the paper's runs).
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class Gemma4Model(AudioLLM):
 
         self.name = name
         self.checkpoint = os.environ.get("GEMMA4_MODEL_PATH") or checkpoint
-        dtype = getattr(torch, os.environ.get("GEMMA4_DTYPE", "float16"))
+        dtype = getattr(torch, os.environ.get("GEMMA4_DTYPE", "bfloat16"))
         self._torch = torch
         self._processor = AutoProcessor.from_pretrained(self.checkpoint)
         self._model = AutoModelForMultimodalLM.from_pretrained(

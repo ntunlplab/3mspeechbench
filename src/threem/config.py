@@ -47,6 +47,9 @@ GROUP_SIZE = {"global_mmlu": 10, "cvqa": 10, "crosssum": 10, "samsum": 25}
 CHUNK_SECONDS = {"global_mmlu": 25.0, "cvqa": 25.0, "crosssum": 29.0, "samsum": 29.0}
 # CrossSum recordings shorter than this were passed whole even to chunking models.
 CROSSSUM_MIN_SECONDS_TO_CHUNK = 30.0
+# A trailing window shorter than this is dropped: a near-silent sliver makes some
+# audio processors (Phi-4-MM) reject the whole request.
+MIN_CHUNK_SECONDS = 0.2
 
 # Decoding limits of the paper's runs (greedy decoding, temperature 0).
 MAX_NEW_TOKENS = {"global_mmlu": 8192, "cvqa": 8192, "crosssum": 256, "samsum": 256}

@@ -7,10 +7,10 @@ by ``asr_gate.py``):
 1. The clips of the item are ordered by their error mass (error x reference length), worst first.
 2. For each recipe in turn (lower-temperature settings with a fixed seed, see
    ``config.REGEN_RECIPES``), the clips are re-synthesised one at a time. Digits, ``$`` and
-   ``%`` in the text are written out as words first. Every candidate is transcribed by both
+   ``%`` in the text are written out as words first. Every candidate is transcribed by the
    ASR systems and its speaker similarity is measured. After each candidate the item error
    is recomputed with the candidates so far in place of the originals; the search stops as
-   soon as the item passes: both systems returned a transcript for every candidate, and
+   soon as the item passes: every system returned a transcript for every candidate, and
    the item error is below the threshold and below the original item error.
 3. Speaker gate: the median speaker similarity of the selected candidates must be at
    least the median similarity of the original clips of the flagged items minus 0.03.
@@ -99,7 +99,7 @@ def search_item(item: dict, args: argparse.Namespace, model, backends, verifier,
                 continue
             row = {"lang": lang, "speaker": speaker, "item_id": item_id, "segment": seg["segment"],
                    "wav": str(candidate), "reference": seg["reference"]}
-            scored = asr_gate.transcribe_and_score([row], backends)[0]
+            scored = asr_gate.transcribe_and_score([row], backends, args.scoring)[0]
             replacements[seg["segment"]] = {
                 "segment": seg["segment"], "reference": seg["reference"], "error": scored["error"],
                 "n": scored["n"], "ok": scored["ok"], "candidate": str(candidate), "target": seg["wav"],
@@ -138,8 +138,9 @@ def parse_args() -> argparse.Namespace:
                         help="directory with reference clips: <speakers-dir>/<lang>/<speaker>.wav")
     parser.add_argument("--lang", required=True, choices=sorted(C.LANGUAGES))
     parser.add_argument("--speaker", required=True)
-    parser.add_argument("--task", required=True, choices=["mcqa", "article"],
-                        help="mcqa: question/option clips; article: articles and dialogue turns")
+    parser.add_argument("--dataset", required=True, choices=sorted(C.DATASET_LANGUAGES),
+                        help="selects the synthesis settings, the scoring profile and the ASR systems")
+    parser.add_argument("--profile", help="score with this profile instead of the dataset's")
     parser.add_argument("--work-dir", type=Path, required=True, help="candidates, backups and results.jsonl")
     parser.add_argument("--run-id", default="regen", help="mixed into the seeds; keep it fixed to reproduce a run")
     parser.add_argument("--recipe", default="default", choices=sorted(C.REGEN_RECIPES))
@@ -153,6 +154,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    args.task = C.DATASET_TASK[args.dataset]
+    args.scoring = asr_gate.Scoring(args.dataset, args.profile)
     flagged = [item for item in T.read_jsonl(args.items)
                if item["lang"] == args.lang and str(item["speaker"]) == args.speaker and not item["passed"]]
     results_path = args.work_dir / "results.jsonl"
@@ -165,7 +168,8 @@ def main() -> None:
         reference = T.reference_clip(args.speakers_dir, args.lang, args.speaker)
         model = T.load_tts_model(args.lang, args.device)
         T.prepare_speaker(model, reference)
-        backends = asr_gate.load_backends(["qwen", "omni"], "cuda:0" if args.device == "cuda" else args.device)
+        backends = asr_gate.load_backends(list(C.RELEASE_BACKENDS[args.dataset]),
+                                          "cuda:0" if args.device == "cuda" else args.device)
         verifier = asv_gate.SpeakerVerifier(args.sv_repo, args.sv_config, args.sv_ckpt, args.device)
         reference_emb = verifier.embed(reference)
         results_path.parent.mkdir(parents=True, exist_ok=True)

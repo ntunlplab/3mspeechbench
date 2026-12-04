@@ -1,5 +1,7 @@
-# Scoring only (text_norm.py, asr_metrics.py): Python >= 3.9, no third-party packages.
+# Scoring only (text_norm.py, ko_translit.py, asr_metrics.py): Python >= 3.9, no required third-party packages.
 pykakasi            # Japanese kana-reading CER
+pypinyin            # Chinese pinyin CER (profiles unified_sym_num_zh_phonetic, unified_sym_num_zhph)
+editdistance        # optional: fast edit distance for whole articles
 
 # Audio handling (assembly, dialogue mixing, padding)
 numpy

@@ -50,6 +50,68 @@ DATASET_LANGUAGES = {
     "samsum": ("en",),
 }
 
+# Scoring profile behind the released ``asr_error`` of every dataset and language.
+# The profiles are implemented in text_norm.py, except the ones in UNPORTED_PROFILES.
+_MMLU_PROFILES = {
+    "en": "unified_sym_num", "zh": "unified_sym_num_zh_phonetic", "ja": "unified_sym_num_ja",
+    "ko": "unified_sym_num_ko_v2+translit", "es": "unified_sym_num_es", "fr": "unified_sym_num_fr",
+    "de": "unified_sym_num_de", "it": "unified_sym_num_it", "pt": "unified_sym_num_pt",
+    "hi": "unified_sym_num_hi",
+}
+_CVQA_PROFILES = {
+    "en": "unified_sym_num_cvqa_v2", "zh": "unified_sym_num_zh_phonetic", "ja": "unified_sym_num_ja",
+    "ko": "unified_sym_num_ko_v2", "es": "unified_sym_num_cvqa_es", "pt": "unified_sym_num_cvqa_pt",
+    "hi": "unified_sym_num_cvqa_hi",
+}
+_CROSSSUM_PROFILES = {
+    "en": "unified_sym_num", "zh": "unified_sym_num_zhph", "ja": "unified_sym_num_jasrc",
+    "ko": "unified_sym_num", "es": "unified_sym_num", "fr": "unified_sym_num",
+    "pt": "unified_sym_num", "hi": "unified_sym_num",
+}
+RELEASE_PROFILE = {
+    **{("global_mmlu", lang): profile for lang, profile in _MMLU_PROFILES.items()},
+    **{("cvqa", lang): profile for lang, profile in _CVQA_PROFILES.items()},
+    **{("crosssum", lang): profile for lang, profile in _CROSSSUM_PROFILES.items()},
+    ("samsum", "en"): "unified_sym_num_samsum_v2",
+}
+
+# Release profiles whose definition was not available to this port. Scoring falls back to
+# FALLBACK_PROFILE for them, which is stricter (no language-specific number words or shorthand).
+UNPORTED_PROFILES = frozenset({
+    "unified_sym_num_es", "unified_sym_num_fr", "unified_sym_num_de", "unified_sym_num_it",
+    "unified_sym_num_pt", "unified_sym_num_hi", "unified_sym_num_cvqa_v2", "unified_sym_num_cvqa_es",
+    "unified_sym_num_cvqa_pt", "unified_sym_num_cvqa_hi", "unified_sym_num_samsum_v2",
+})
+FALLBACK_PROFILE = "unified_sym_num"
+
+# ASR systems behind the released value, and the reference length that weights a clip inside
+# its item: "winner" = the length counted for the transcript with the lower error,
+# "qwen" = the length counted for the Qwen3-ASR transcript whichever system wins.
+RELEASE_BACKENDS = {
+    "global_mmlu": ("qwen", "omni"),
+    "cvqa": ("qwen", "omni"),
+    "crosssum": ("qwen", "omni"),
+    "samsum": ("qwen",),
+}
+RELEASE_CLIP_WEIGHT = {"global_mmlu": "qwen", "cvqa": "winner", "crosssum": "winner", "samsum": "winner"}
+
+# Synthesis settings family of each dataset.
+DATASET_TASK = {"global_mmlu": "mcqa", "cvqa": "mcqa", "crosssum": "article", "samsum": "dialogue"}
+
+
+def release_profile(dataset: str, lang: str) -> str:
+    try:
+        return RELEASE_PROFILE[(dataset, lang)]
+    except KeyError:
+        raise ValueError(f"no release profile for dataset {dataset!r}, language {lang!r}") from None
+
+
+def scoring_profile(dataset: str, lang: str) -> str:
+    """The release profile, or FALLBACK_PROFILE when the release profile is not ported."""
+    profile = release_profile(dataset, lang)
+    return FALLBACK_PROFILE if profile in UNPORTED_PROFILES else profile
+
+
 # English uses the English Chatterbox checkpoint (no ``language_id``); every other
 # language uses the multilingual checkpoint with ``language_id=<iso>``.
 ENGLISH_CHECKPOINT_LANGUAGE = "en"
@@ -99,8 +161,12 @@ SPEAKER_EXAGGERATION = 0.5
 
 # First-pass synthesis: release defaults of Chatterbox, no fixed seed.
 MCQA_TTS = TTSConfig(max_chars=60)        # questions and options (Global MMLU, CVQA)
-ARTICLE_TTS = TTSConfig(max_chars=100)    # CrossSum articles and SAMSum turns
+ARTICLE_TTS = TTSConfig(max_chars=100)    # CrossSum articles
 CUE_TTS = TTSConfig(max_chars=100, temperature=0.1)   # "Question", "Option A" ... cue phrases
+# SAMSum turns: a turn that fits one segment (almost all of them) is generated with a lower
+# guidance weight; longer turns use the article settings for every segment.
+DIALOGUE_TTS = ARTICLE_TTS
+DIALOGUE_SINGLE_SEGMENT_TTS = TTSConfig(max_chars=100, cfg_weight=0.3)
 
 # Silence inserted between the segments of one clip (seconds).
 MCQA_SEGMENT_SILENCE_SEC = 0.005

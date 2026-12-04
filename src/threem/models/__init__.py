@@ -21,10 +21,10 @@ class ModelSpec:
     factory: Callable[..., AudioLLM]
 
 
-def _openai_compat(served_model: str, supports_image: bool):
+def _openai_compat(served_model: str, supports_image: bool, **defaults):
     def build(name: str, checkpoint: str, **kwargs) -> AudioLLM:
         from .openai_compat import OpenAICompatModel
-        return OpenAICompatModel(name, served_model, supports_image, **kwargs)
+        return OpenAICompatModel(name, served_model, supports_image, **{**defaults, **kwargs})
     return build
 
 
@@ -61,16 +61,18 @@ MODELS: dict[str, ModelSpec] = {
     "gemma-4-e2b": ModelSpec("Gemma 4 E2B", "google/gemma-4-E2B-it", True,
                              "Transformers", _gemma4),
     "gemma-3n-e4b": ModelSpec("Gemma 3n E4B", "google/gemma-3n-E4B-it", True,
-                              "OpenAI-compatible endpoint",
+                              "vLLM server (OpenAI-compatible)",
                               _openai_compat("google/gemma-3n-e4b-it", True)),
     "gemma-3n-e2b": ModelSpec("Gemma 3n E2B", "google/gemma-3n-E2B-it", True,
-                              "OpenAI-compatible endpoint",
+                              "vLLM server (OpenAI-compatible)",
                               _openai_compat("google/gemma-3n-e2b-it", True)),
     "kimi-audio": ModelSpec("Kimi-Audio 7B", "moonshotai/Kimi-Audio-7B-Instruct", False,
                             "official inference code", _kimi),
     "phi-4-mm": ModelSpec("Phi-4-MM", "microsoft/Phi-4-multimodal-instruct", True,
-                          "OpenAI-compatible endpoint",
-                          _openai_compat("microsoft/phi-4-multimodal-instruct", True)),
+                          "vLLM server (OpenAI-compatible)",
+                          _openai_compat("microsoft/phi-4-multimodal-instruct", True,
+                                         image_max_side=1344,
+                                         drop_last_window_on_processor_error=True)),
 }
 
 

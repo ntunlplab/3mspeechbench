@@ -137,25 +137,27 @@ def save_wav(path: Path, waveform, sample_rate: int) -> None:
 
 
 def synthesize(model, lang: str, text: str, out_path: Path, config: C.TTSConfig,
-               segment_silence_sec: float, split: bool = True) -> bool:
+               segment_silence_sec: float, split: bool = True,
+               single_segment_config: Optional[C.TTSConfig] = None) -> bool:
     """Synthesise ``text`` with the prepared speaker and write it at the model's sample rate.
 
     The text is split with :func:`split_text`; the segments are generated one by one and
-    joined with ``segment_silence_sec`` of silence. Returns False when nothing was written.
+    joined with ``segment_silence_sec`` of silence. A text that is a single segment is
+    generated with ``single_segment_config`` when one is given. Texts of at most
+    ``SHORT_TEXT_MAX_LEN`` characters are wrapped in quotation marks, an empty text included
+    (it yields a short clip of its own). Returns False when nothing was written.
     """
     import torch
 
     seed_everything(config.seed)
     text = (text or "").strip()
-    if not text:
-        return False
     if len(text) <= C.SHORT_TEXT_MAX_LEN:
         text = f'"{text}"'
 
     chunks = split_text(text, config.max_chars) if split else [text]
     with torch.inference_mode():
         if len(chunks) <= 1:
-            wav = _generate(model, lang, text, config)
+            wav = _generate(model, lang, text, single_segment_config or config)
             if wav is None:
                 return False
             save_wav(out_path, wav if wav.dim() > 1 else wav.unsqueeze(0), model.sr)

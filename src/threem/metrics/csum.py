@@ -454,6 +454,10 @@ def item_scores(parsed_list: list[dict]) -> dict[str, float]:
 
 
 # --------------------------------------------------------------------------- pipeline
+# Extraction passes of the paper's run: the temperature-0 run, two temperature-0
+# re-runs over the summaries still missing, then one pass at temperature 0.1.
+PAPER_EXTRACT_TEMPERATURES: tuple[float, ...] = (0.0, 0.0, 0.0, 0.1)
+
 def _read_json(path: Path) -> Optional[dict]:
     try:
         with path.open(encoding="utf-8") as handle:
@@ -476,12 +480,17 @@ def _safe(component: Any) -> str:
 
 def compute(records: list[dict], dataset: str, lang: str, cache_dir: Path,
             chat: Optional[Chat] = None, group_size: Optional[int] = None,
-            extract_temperature: float = 0.0, backoff: float = 5.0) -> dict:
+            extract_temperatures: tuple[float, ...] = PAPER_EXTRACT_TEMPERATURES,
+            backoff: float = 5.0) -> dict:
     """Run extraction, alignment and scoring for one model x dataset x language.
 
     ``records`` are the inference records (``id``, ``realisation``, ``summary``).
     Only items with exactly ``group_size`` summaries, all extracted and aligned, are
     scored; the others are counted in ``n_items_skipped``.
+
+    ``extract_temperatures`` lists the extraction passes: every summary whose
+    extraction is still missing after one pass is requested again in the next, at
+    that pass's temperature. The default is the schedule of the paper's run.
     """
     group_size = group_size or config.GROUP_SIZE[dataset]
     language_name = config.LANGUAGE_NAMES[lang]
@@ -497,19 +506,22 @@ def compute(records: list[dict], dataset: str, lang: str, cache_dir: Path,
         paths = {m["_uid"]: f"{_safe(m['realisation'])}.json" for m in members}
 
         # 1) extraction (cached per summary; failures are not written, so they are retried)
-        pending = [m for m in members if not (extract_dir / paths[m["_uid"]]).exists()]
-        if pending:
+        for temperature in extract_temperatures:
+            pending = [m for m in members if not (extract_dir / paths[m["_uid"]]).exists()]
+            if not pending:
+                break
             chat = chat or default_chat()
             for start in range(0, len(pending), EXTRACT_BATCH_SIZE):
                 batch = pending[start:start + EXTRACT_BATCH_SIZE]
                 parsed = extract_batch(
                     [{"id": m["_uid"], "language": language_name, "summary": str(m["summary"])} for m in batch],
-                    chat, temperature=extract_temperature, backoff=backoff)
+                    chat, temperature=temperature, backoff=backoff)
                 for m in batch:
                     if parsed.get(m["_uid"]) is not None:
                         _write_json(extract_dir / paths[m["_uid"]],
                                     {"id": item_id, "realisation": m["realisation"],
-                                     "summary": m["summary"], "parsed": parsed[m["_uid"]]})
+                                     "summary": m["summary"], "parsed": parsed[m["_uid"]],
+                                     "extract_temperature": temperature})
         extracted = [_read_json(extract_dir / paths[m["_uid"]]) for m in members]
         if len(members) != group_size or any(e is None for e in extracted):
             skipped += 1

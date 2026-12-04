@@ -20,6 +20,9 @@ import unicodedata
 
 PARSER_VERSION = 3
 
+# Stored by some back-ends in place of an empty reply; scored as unanswered.
+NO_TEXT_OUTPUT = "[[no-text-output]]"
+
 # Option-text matching is for short answers that quote the option instead of the
 # letter. In long reasoning a single quoted option is usually discussion, not a pick.
 OPTION_TEXT_MAX_CHARS = 1500

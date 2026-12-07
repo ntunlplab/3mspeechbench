@@ -69,14 +69,16 @@ class OpenAICompatTest(unittest.TestCase):
                          ["image_url", "input_audio", "input_audio", "input_audio", "text"])
         self.assertEqual((sent[0]["temperature"], sent[0]["max_tokens"]), (0, 8192))
 
-    def test_phi4_retries_without_last_window(self):
-        error = FakeResponse(400, "Failed to apply Phi4MMProcessor on data={'text': '<|audio_1|><|audio_2|>")
-        model, reply, sent = self.run_model("phi-4-mm", [error, FakeResponse(200, OK)])
-        self.assertEqual([self.audio_count(p) for p in sent], [3, 2])
-        self.assertEqual((reply, model.last_audio_fallback), ("Answer: B", "dropped_last_window"))
-        # other models do not retry on a 400
-        with self.assertRaises(RuntimeError):
-            self.run_model("gemma-3n-e4b", [error, FakeResponse(200, OK)])
+    def test_failed_request_retries_with_the_whole_recording(self):
+        error = FakeResponse(500, "EngineCore encountered an issue")
+        with mock.patch("requests.get", lambda url, timeout=None: FakeResponse(200, {})):
+            model, reply, sent = self.run_model("gemma-3n-e4b", [error, FakeResponse(200, OK)])
+        self.assertEqual([self.audio_count(p) for p in sent], [3, 1])
+        self.assertEqual((reply, model.last_audio_fallback), ("Answer: B", "full_audio"))
+        self.assertEqual(sent[0]["top_p"], 1.0)
+        with mock.patch("requests.get", lambda url, timeout=None: FakeResponse(200, {})):
+            with self.assertRaises(RuntimeError):
+                self.run_model("gemma-3n-e4b", [error, error])
 
     def test_served_model_names_and_padding(self):
         env = {"THREEM_SERVED_MODEL": "speech", "THREEM_SERVED_MODEL_IMAGE": "vision",
@@ -86,13 +88,37 @@ class OpenAICompatTest(unittest.TestCase):
             _, _, with_image = self.run_model("phi-4-mm", [FakeResponse(200, OK)], seconds=30.0,
                                               image=b"\xff\xd8fake", env=env)
         self.assertEqual((sent[0]["model"], with_image[0]["model"]), ("speech", "vision"))
+        self.assertEqual(self.durations(sent[0]), [29.0, 29.0])      # 25 s + 5 s windows, both padded
+        # a window longer than the target sets the common length; a single clip is padded too
+        _, _, long_windows = self.run_model("gemma-3n-e4b", [FakeResponse(200, OK)], seconds=40.0,
+                                            env={"THREEM_PAD_AUDIO_SECONDS": "20"})
+        self.assertEqual(self.durations(long_windows[0]), [25.0, 25.0])
+        _, _, single = self.run_model("gemma-3n-e4b", [FakeResponse(200, OK)], seconds=10.0,
+                                      env={"THREEM_PAD_AUDIO_SECONDS": "29"})
+        self.assertEqual(self.durations(single[0]), [29.0])
+
+    def durations(self, payload):
         import base64
-        durations = []
-        for part in sent[0]["messages"][0]["content"]:
+        out = []
+        for part in payload["messages"][0]["content"]:
             if part["type"] == "input_audio":
                 info = sf.info(io.BytesIO(base64.b64decode(part["input_audio"]["data"])))
-                durations.append(round(info.frames / info.samplerate, 3))
-        self.assertEqual(durations, [29.0, 29.0])                    # 25 s + 5 s windows, both padded
+                out.append(round(info.frames / info.samplerate, 3))
+        return out
+
+    def test_image_downscale(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("pillow not installed")
+        from threem.models.openai_compat import downscale_image
+        buffer = io.BytesIO()
+        Image.new("RGB", (4000, 2000), "white").save(buffer, format="PNG")
+        small = Image.open(io.BytesIO(downscale_image(buffer.getvalue(), 1344)))
+        self.assertEqual((small.size, small.format), ((1344, 672), "JPEG"))
+        tiny = io.BytesIO()
+        Image.new("RGB", (100, 50), "white").save(tiny, format="PNG")
+        self.assertEqual(downscale_image(tiny.getvalue(), 1344), tiny.getvalue())
 
 
 class EmptyReplyTest(unittest.TestCase):

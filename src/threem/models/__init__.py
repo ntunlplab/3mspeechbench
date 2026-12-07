@@ -71,8 +71,7 @@ MODELS: dict[str, ModelSpec] = {
     "phi-4-mm": ModelSpec("Phi-4-MM", "microsoft/Phi-4-multimodal-instruct", True,
                           "vLLM server (OpenAI-compatible)",
                           _openai_compat("microsoft/phi-4-multimodal-instruct", True,
-                                         image_max_side=1344,
-                                         drop_last_window_on_processor_error=True)),
+                                         image_max_side=1344)),
 }
 
 

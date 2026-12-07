@@ -118,17 +118,9 @@ class Scoring:
         self.backends = C.RELEASE_BACKENDS[dataset]
         self.weight = C.RELEASE_CLIP_WEIGHT[dataset]
         self._override = profile
-        self._warned = set()
 
     def profile(self, lang: str) -> str:
-        if self._override:
-            return self._override
-        release = C.release_profile(self.dataset, lang)
-        if release in C.UNPORTED_PROFILES and (self.dataset, lang) not in self._warned:
-            self._warned.add((self.dataset, lang))
-            print(f"[warn] the release profile {release} of {self.dataset}/{lang} is not part of this code; "
-                  f"scoring with {C.FALLBACK_PROFILE}, which is stricter")
-        return C.scoring_profile(self.dataset, lang)
+        return self._override or C.release_profile(self.dataset, lang)
 
 
 def score_clip(row: dict, hypotheses: Dict[str, Optional[str]], scoring: Scoring) -> dict:

@@ -51,7 +51,7 @@ DATASET_LANGUAGES = {
 }
 
 # Scoring profile behind the released ``asr_error`` of every dataset and language.
-# The profiles are implemented in text_norm.py, except the ones in UNPORTED_PROFILES.
+# The profiles are implemented in text_norm.py.
 _MMLU_PROFILES = {
     "en": "unified_sym_num", "zh": "unified_sym_num_zh_phonetic", "ja": "unified_sym_num_ja",
     "ko": "unified_sym_num_ko_v2+translit", "es": "unified_sym_num_es", "fr": "unified_sym_num_fr",
@@ -75,15 +75,6 @@ RELEASE_PROFILE = {
     ("samsum", "en"): "unified_sym_num_samsum_v2",
 }
 
-# Release profiles whose definition was not available to this port. Scoring falls back to
-# FALLBACK_PROFILE for them, which is stricter (no language-specific number words or shorthand).
-UNPORTED_PROFILES = frozenset({
-    "unified_sym_num_es", "unified_sym_num_fr", "unified_sym_num_de", "unified_sym_num_it",
-    "unified_sym_num_pt", "unified_sym_num_hi", "unified_sym_num_cvqa_v2", "unified_sym_num_cvqa_es",
-    "unified_sym_num_cvqa_pt", "unified_sym_num_cvqa_hi", "unified_sym_num_samsum_v2",
-})
-FALLBACK_PROFILE = "unified_sym_num"
-
 # ASR systems behind the released value, and the reference length that weights a clip inside
 # its item: "winner" = the length counted for the transcript with the lower error,
 # "qwen" = the length counted for the Qwen3-ASR transcript whichever system wins.
@@ -104,12 +95,6 @@ def release_profile(dataset: str, lang: str) -> str:
         return RELEASE_PROFILE[(dataset, lang)]
     except KeyError:
         raise ValueError(f"no release profile for dataset {dataset!r}, language {lang!r}") from None
-
-
-def scoring_profile(dataset: str, lang: str) -> str:
-    """The release profile, or FALLBACK_PROFILE when the release profile is not ported."""
-    profile = release_profile(dataset, lang)
-    return FALLBACK_PROFILE if profile in UNPORTED_PROFILES else profile
 
 
 # English uses the English Chatterbox checkpoint (no ``language_id``); every other
@@ -251,5 +236,19 @@ REGEN_RECIPES = {
     ),
 }
 
-# Items whose original error is below this value only get the first recipe (0 disables).
-REGEN_SINGLE_RECIPE_BELOW = 0.15
+# Items whose original error is below this value only get the first recipe. The rule was part of
+# the CrossSum regeneration runs only; the other datasets always tried both recipes.
+REGEN_SINGLE_RECIPE_BELOW = {"global_mmlu": 0.0, "cvqa": 0.0, "crosssum": 0.15, "samsum": 0.0}
+
+# Speaker gate per dataset: (mode, minimum clip duration in seconds for a pair to count).
+#   "all_rows": median(candidates) against the median of all original clips of the searched items
+#   "paired":   median over the candidates of (candidate - original clip it replaces)
+# Short option clips score lower than the long question clip of the same voice, which biases
+# "all_rows" when only options are regenerated; and clips under ~1.5 s score lower still.
+ASV_GATE = {
+    "global_mmlu": ("all_rows", 0.0),
+    "crosssum": ("all_rows", 0.0),
+    "cvqa": ("paired", 0.0),      # English rounds used "all_rows"; the last Hindi round used 1.5 s
+    "samsum": ("paired", 1.5),
+}
+ASV_GATE_MIN_PAIRS = 3   # with fewer long-enough pairs, every pair is compared

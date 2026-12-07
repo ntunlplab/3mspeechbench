@@ -1,21 +1,23 @@
-"""Models reached through an OpenAI-compatible ``/chat/completions`` endpoint.
+"""Gemma 3n (E4B / E2B) and Phi-4 Multimodal behind an OpenAI-compatible endpoint.
 
-Used for Gemma 3n (E4B / E2B) and Phi-4 Multimodal. In the paper these models
-were served by a local vLLM server; the same request also works against a hosted
-endpoint such as the NVIDIA API catalog. Content order is image, audio window(s),
-text; audio is sent as base64 WAV ``input_audio`` parts.
+Port of the client used for the paper's runs against a local vLLM server (launch
+commands in docs/reproduction.md). One user message: image (CVQA), one
+``input_audio`` part per audio window (base64 WAV), then the text instruction;
+temperature 0, ``top_p`` 1. If a request fails, the client waits for the server's
+``/health`` endpoint and retries once, sending the whole recording as a single
+audio input when the request carried several windows.
 
 Environment
 -----------
 ``THREEM_BASE_URL``            endpoint (default: the NVIDIA API catalog)
 ``THREEM_SERVED_MODEL``        model name the endpoint expects for audio requests
 ``THREEM_SERVED_MODEL_IMAGE``  model name for image + audio requests, if different
-                               (Phi-4-MM on vLLM: the vision LoRA adapter)
+                               (Phi-4-MM on vLLM: the ``vision`` LoRA adapter)
 ``THREEM_API_KEY``             key(s), comma-separated for rotation
-``THREEM_PAD_AUDIO_SECONDS``   pad every audio window with trailing silence to this
-                               length (off by default; see docs/reproduction.md)
-
-See docs/reproduction.md for what is known about the paper's serving setup.
+``THREEM_PAD_AUDIO_SECONDS``   pad all audio windows of a request with trailing
+                               silence to one length, at least this many seconds
+                               (Gemma 3n on vLLM 0.13 needs 29; see
+                               docs/reproduction.md)
 """
 from __future__ import annotations
 
@@ -29,36 +31,59 @@ from ..data import AudioClip
 from .base import AudioLLM, image_mime
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-_RETRY_STATUS = {408, 429, 500, 502, 503, 504}
 
 
-def pad_wav(wav: bytes, seconds: float) -> bytes:
-    """Append silence so the clip lasts ``seconds``; longer clips are returned as is."""
-    import numpy as np
-    import soundfile as sf
+def pad_wavs(wavs: list[bytes], seconds: float) -> list[bytes]:
+    """Pad every clip with trailing silence to one common length.
 
-    samples, rate = sf.read(io.BytesIO(wav), dtype="float32", always_2d=False)
-    target = int(round(seconds * rate))
-    if len(samples) >= target:
-        return wav
-    padded = np.concatenate([samples, np.zeros(target - len(samples), dtype="float32")])
-    buffer = io.BytesIO()
-    sf.write(buffer, padded, rate, format="WAV", subtype="PCM_16")
-    return buffer.getvalue()
+    The length is the longest clip or ``seconds``, whichever is larger. Clips of
+    differing formats, or clips that are already equal, are returned unchanged.
+    """
+    import wave
+
+    frames, params = [], None
+    for wav in wavs:
+        with wave.open(io.BytesIO(wav), "rb") as reader:
+            current = reader.getparams()
+            if params is None:
+                params = current
+            elif (current.nchannels, current.sampwidth, current.framerate) != (
+                    params.nchannels, params.sampwidth, params.framerate):
+                return wavs
+            frames.append(reader.readframes(current.nframes))
+    if not frames:
+        return wavs
+    block = params.nchannels * params.sampwidth
+    longest = max(max(len(f) for f in frames), int(round(seconds * params.framerate)) * block)
+    if all(len(f) == longest for f in frames):
+        return wavs
+    padded = []
+    for f in frames:
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as writer:
+            writer.setnchannels(params.nchannels)
+            writer.setsampwidth(params.sampwidth)
+            writer.setframerate(params.framerate)
+            writer.writeframes(f + b"\x00" * (longest - len(f)))
+        padded.append(buffer.getvalue())
+    return padded
 
 
 def downscale_image(image: bytes, max_side: int) -> bytes:
-    """Shrink an image so its longer side is at most ``max_side`` pixels."""
+    """Re-encode an image as JPEG with its longer side capped at ``max_side`` pixels.
+
+    Images within the limit are returned unchanged.
+    """
     from PIL import Image
 
-    picture = Image.open(io.BytesIO(image))
-    if max(picture.size) <= max_side:
-        return image
-    scale = max_side / float(max(picture.size))
-    size = (max(1, round(picture.width * scale)), max(1, round(picture.height * scale)))
-    buffer = io.BytesIO()
-    picture.convert("RGB").resize(size, Image.LANCZOS).save(buffer, format="JPEG", quality=95)
-    return buffer.getvalue()
+    with Image.open(io.BytesIO(image)) as picture:
+        if max(picture.size) <= max_side:
+            return image
+        small = picture.convert("RGB")
+        small.thumbnail((max_side, max_side))
+        buffer = io.BytesIO()
+        small.save(buffer, format="JPEG", quality=92)
+        return buffer.getvalue()
 
 
 class OpenAICompatModel(AudioLLM):
@@ -68,8 +93,7 @@ class OpenAICompatModel(AudioLLM):
                  base_url: Optional[str] = None, api_key: Optional[str] = None,
                  served_model_image: Optional[str] = None,
                  image_max_side: Optional[int] = None,
-                 drop_last_window_on_processor_error: bool = False,
-                 timeout: float = 120.0, max_retries: int = 3) -> None:
+                 timeout: float = 600.0, recover_seconds: float = 600.0) -> None:
         super().__init__()
         self.name = name
         self.supports_image = supports_image
@@ -80,11 +104,10 @@ class OpenAICompatModel(AudioLLM):
         keys = api_key or os.environ.get("THREEM_API_KEY") or os.environ.get("NV_API_KEY") or "EMPTY"
         self.api_keys = [key.strip() for key in keys.split(",") if key.strip()]
         self.image_max_side = image_max_side
-        self.drop_last_window_on_processor_error = drop_last_window_on_processor_error
         pad = os.environ.get("THREEM_PAD_AUDIO_SECONDS")
         self.pad_audio_seconds = float(pad) if pad else None
         self.timeout = timeout
-        self.max_retries = max_retries
+        self.recover_seconds = recover_seconds
         self.last_audio_fallback: Optional[str] = None
         self._calls = 0
 
@@ -101,53 +124,68 @@ class OpenAICompatModel(AudioLLM):
             content.append({"type": "text", "text": prompt})
         return content
 
-    def _post(self, payload: dict):
+    def _post(self, parts: list[bytes], prompt: str, image: Optional[bytes]):
+        """One request; returns ``(choices, None)`` or ``(None, error text)``."""
         import requests
 
-        key = self.api_keys[self._calls % len(self.api_keys)]
-        self._calls += 1
-        return requests.post(
-            f"{self.base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                     "Accept": "application/json"},
-            json=payload, timeout=self.timeout)
-
-    def _payload(self, parts: list[bytes], prompt: str, image: Optional[bytes]) -> dict:
-        return {
+        payload = {
             "model": self.served_model_image if image is not None else self.served_model,
             "messages": [{"role": "user", "content": self._content(parts, prompt, image)}],
             "temperature": 0,
+            "top_p": 1.0,
             "max_tokens": self.max_new_tokens,
         }
+        key = self.api_keys[self._calls % len(self.api_keys)]
+        self._calls += 1
+        try:
+            response = requests.post(
+                f"{self.base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                         "Accept": "application/json"},
+                json=payload, timeout=self.timeout)
+        except requests.RequestException as error:
+            return None, f"{type(error).__name__}: {error}"
+        if response.status_code != 200:
+            return None, f"HTTP {response.status_code}: {response.text[:500]}"
+        return response.json().get("choices") or [], None
+
+    def _wait_healthy(self) -> bool:
+        """Poll ``<server>/health`` until it answers (a supervised server restarts after a crash)."""
+        import requests
+
+        root = self.base_url[:-3] if self.base_url.endswith("/v1") else self.base_url
+        deadline = time.time() + self.recover_seconds
+        while True:
+            try:
+                if requests.get(root.rstrip("/") + "/health", timeout=5).status_code == 200:
+                    return True
+            except requests.RequestException:
+                pass
+            if time.time() >= deadline:
+                return False
+            time.sleep(5)
 
     def generate(self, audio: AudioClip, prompt: str, image: Optional[bytes] = None) -> str:
-        parts = self.audio_parts(audio)
-        if self.pad_audio_seconds:
-            parts = [pad_wav(part, self.pad_audio_seconds) for part in parts]
+        windows = self.audio_parts(audio)
+        parts = pad_wavs(windows, self.pad_audio_seconds) if self.pad_audio_seconds else windows
         if image is not None and self.image_max_side:
             image = downscale_image(image, self.image_max_side)
         self.last_audio_fallback = None
 
-        last_error = "no attempt made"
-        for attempt in range(self.max_retries + 1):
-            response = self._post(self._payload(parts, prompt, image))
-            if (response.status_code == 400 and self.drop_last_window_on_processor_error
-                    and len(parts) > 1 and "Failed to apply Phi4MMProcessor" in response.text):
-                # The processor rejects some multi-window requests; retry once
-                # without the last window.
-                parts = parts[:-1]
-                self.last_audio_fallback = "dropped_last_window"
-                response = self._post(self._payload(parts, prompt, image))
-            if response.status_code == 200:
-                choices = response.json().get("choices") or []
-                if not choices:
-                    self.last_finish_reason = None
-                    return ""
-                self.last_finish_reason = choices[0].get("finish_reason")
-                text = (choices[0].get("message") or {}).get("content")
-                return text if isinstance(text, str) else ""
-            last_error = f"HTTP {response.status_code}: {response.text[:500]}"
-            if response.status_code not in _RETRY_STATUS:
-                break
-            time.sleep(2.0 * (2 ** attempt))
-        raise RuntimeError(f"{self.name}: request to {self.base_url} failed ({last_error})")
+        choices, error = self._post(parts, prompt, image)
+        if choices is None:
+            if not self._wait_healthy():
+                raise RuntimeError(f"{self.name}: server at {self.base_url} did not recover ({error})")
+            if len(windows) > 1:
+                # one audio input cannot trigger the unequal-length failure of multi-audio prompts
+                parts = [audio.wav_bytes()]
+                self.last_audio_fallback = "full_audio"
+            choices, error = self._post(parts, prompt, image)
+            if choices is None:
+                raise RuntimeError(f"{self.name}: request to {self.base_url} failed after recovery ({error})")
+        if not choices:
+            self.last_finish_reason = None
+            return ""
+        self.last_finish_reason = choices[0].get("finish_reason")
+        text = (choices[0].get("message") or {}).get("content")
+        return text.strip() if isinstance(text, str) else ""

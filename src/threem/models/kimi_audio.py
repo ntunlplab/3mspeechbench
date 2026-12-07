@@ -1,15 +1,16 @@
 """Kimi-Audio 7B Instruct through its official inference package.
 
-Install the official code (https://github.com/MoonshotAI/Kimi-Audio) so that
-``kimia_infer`` is importable. The model receives the text instruction followed by
-the recording and returns text only. Greedy decoding is requested by setting the
-text temperature to 0; the remaining sampling arguments are the values of the
-official example.
+Port of the runner used for the paper. Install the official code
+(https://github.com/MoonshotAI/Kimi-Audio) so that ``kimia_infer`` is importable.
+The model receives the text instruction followed by the whole recording (no
+windows: its Whisper front end handles long audio) and returns text only; the
+audio-generation stack is not loaded. Decoding is greedy (text temperature 0).
 
 Environment override: ``KIMI_MODEL_PATH`` (local checkpoint directory).
 
-Note: the official API does not report whether a reply stopped at the token limit,
-so truncated replies cannot be detected for this model.
+The official API does not report why generation stopped. The finish reason is
+derived from the token count of the reply when the tokenizer is reachable, and is
+``None`` otherwise.
 """
 from __future__ import annotations
 
@@ -26,8 +27,10 @@ class KimiAudioModel(AudioLLM):
 
     def __init__(self, name: str, checkpoint: str) -> None:
         super().__init__()
+        import torch
         from kimia_infer.api.kimia import KimiAudio
 
+        self._torch = torch
         self.name = name
         self.checkpoint = os.environ.get("KIMI_MODEL_PATH") or checkpoint
         self._model = KimiAudio(model_path=self.checkpoint, load_detokenizer=False)
@@ -40,12 +43,29 @@ class KimiAudioModel(AudioLLM):
                 {"role": "user", "message_type": "text", "content": prompt},
                 {"role": "user", "message_type": "audio", "content": paths[0]},
             ]
-            _, text = self._model.generate(
-                messages, output_type="text",
-                audio_temperature=0.8, audio_top_k=10,
-                text_temperature=0.0, text_top_k=5,
-                audio_repetition_penalty=1.0, audio_repetition_window_size=64,
-                text_repetition_penalty=1.0, text_repetition_window_size=16,
-                max_new_tokens=self.max_new_tokens)
-        self.last_finish_reason = None
-        return (text or "").strip()
+            with self._torch.inference_mode():
+                _, text = self._model.generate(
+                    messages, output_type="text", max_new_tokens=self.max_new_tokens,
+                    audio_temperature=0.0, audio_top_k=5,
+                    text_temperature=0.0, text_top_k=5,
+                    audio_repetition_penalty=1.0, audio_repetition_window_size=64,
+                    text_repetition_penalty=1.0, text_repetition_window_size=16)
+        reply = (text or "").strip()
+        tokens = self._count_tokens(reply)
+        self.last_finish_reason = (None if tokens is None
+                                   else "length" if tokens >= self.max_new_tokens else "stop")
+        return reply
+
+    def _count_tokens(self, text: str) -> Optional[int]:
+        """Length of the reply in tokens, or ``None`` if no tokenizer is reachable."""
+        for owner in (self._model, getattr(self._model, "prompt_manager", None)):
+            if owner is None:
+                continue
+            for attribute in ("text_tokenizer", "tokenizer"):
+                try:
+                    tokenizer = getattr(owner, attribute, None)
+                    if tokenizer is not None:
+                        return len(tokenizer.encode(text))
+                except Exception:
+                    continue
+        return None

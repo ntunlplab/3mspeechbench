@@ -31,7 +31,7 @@ prepare text ──> TTS ──> assemble ──> ASR gate ──> ASV gate ─�
 | TTS, long text | `tts_article.py` | Article split at punctuation, synthesised segment by segment, joined. |
 | TTS, dialogue | `tts_dialogue.py synth` / `mix` | Every turn read by every speaker; dialogues assembled for all male x female pairings. |
 | Assembly | `assemble_mcqa.py` | Cue phrases + question + options with pauses into one prompt WAV. |
-| Scoring | `text_norm.py`, `ko_translit.py`, `asr_metrics.py` | Normalisation and scoring profiles, WER/CER, two-system merge, item error. Pure Python. |
+| Scoring | `text_norm.py`, `number_words.py`, `ko_translit.py`, `asr_metrics.py` | Normalisation and scoring profiles, WER/CER, two-system merge, item error. Pure Python. |
 | ASR gate | `asr_gate.py` | Transcribe with Qwen3-ASR and Omnilingual ASR, score under the dataset's profile, flag items. |
 | ASV gate | `asv_gate.py` | Cosine similarity to the speaker's reference clip; relative per-speaker gate. |
 | Regeneration | `regenerate.py` | Retry flagged items with fixed-seed recipes, re-validate, promote. |
@@ -168,45 +168,41 @@ symmetrically, so a correct reading still scores 0.
 
 The released `asr_error` was computed under a profile that depends on dataset and language
 (`config.RELEASE_PROFILE`). `asr_gate.py --dataset ...` and `regenerate.py --dataset ...`
-select it; `--profile` overrides it.
+select it; `--profile` overrides it. All of them are implemented in `text_norm.py`
+(number words, letter names and chat spellings in `number_words.py`).
 
-| Dataset | Language | Release profile | In this code |
-|---|---|---|---|
-| Global MMLU | en | `unified_sym_num` | yes |
-| Global MMLU | zh | `unified_sym_num_zh_phonetic` | yes (see note 1) |
-| Global MMLU | ja | `unified_sym_num_ja` | yes (see note 1) |
-| Global MMLU | ko | `unified_sym_num_ko_v2+translit` | yes |
-| Global MMLU | es, fr, de, it, pt, hi | `unified_sym_num_<lang>` | no: scored with `unified_sym_num` |
-| CVQA | zh | `unified_sym_num_zh_phonetic` | yes (see note 1) |
-| CVQA | ja | `unified_sym_num_ja` | yes (see note 1) |
-| CVQA | ko | `unified_sym_num_ko_v2` | yes |
-| CVQA | en / es / pt / hi | `unified_sym_num_cvqa_v2` / `_cvqa_es` / `_cvqa_pt` / `_cvqa_hi` | no: scored with `unified_sym_num` |
-| CrossSum | en, es, fr, pt, hi, ko | `unified_sym_num` | yes |
-| CrossSum | zh | `unified_sym_num_zhph` | yes |
-| CrossSum | ja | `unified_sym_num_jasrc` | yes |
-| SAMSum | en | `unified_sym_num_samsum_v2` | no: scored with `unified_sym_num` |
+| Dataset | Language | Release profile |
+|---|---|---|
+| Global MMLU | en | `unified_sym_num` |
+| Global MMLU | zh | `unified_sym_num_zh_phonetic` |
+| Global MMLU | ja | `unified_sym_num_ja` |
+| Global MMLU | ko | `unified_sym_num_ko_v2+translit` |
+| Global MMLU | es, fr, de, it, pt, hi | `unified_sym_num_<lang>` |
+| CVQA | en | `unified_sym_num_cvqa_v2` |
+| CVQA | zh / ja / ko | `unified_sym_num_zh_phonetic` / `unified_sym_num_ja` / `unified_sym_num_ko_v2` |
+| CVQA | es / pt / hi | `unified_sym_num_cvqa_es` / `_cvqa_pt` / `_cvqa_hi` |
+| CrossSum | en, es, fr, pt, hi, ko | `unified_sym_num` |
+| CrossSum | zh | `unified_sym_num_zhph` |
+| CrossSum | ja | `unified_sym_num_jasrc` |
+| SAMSum | en | `unified_sym_num_samsum_v2` |
 
-What the profiles add to the base normalisation:
+What the profiles add to the base normalisation, always on both sides:
 
 | Profile | Addition |
 |---|---|
+| `_es`, `_pt`, `_fr`, `_it`, `_de`, `_hi` | digits, decimals and percentages written as number words of the language; spelling variants of numerals folded (e.g. `un`/`uno`, `dix-sept`/`dix sept`, `dreißig`/`dreissig`, Hindi nukta forms) |
+| `_fr`, `_de` | in addition, all-caps initialisms and lone capital letters spelled with the language's letter names (`SQL` = `esse ku elle`) |
+| `_fr_no_acronyms`, `_de_no_acronyms` | the same without the letter names (earlier revision, see below) |
+| `_cvqa_v2` | diacritics folded; texts equal after removing all separators are identical (`Hongkong` / `Hong Kong`); a reference of one or two words is scored by CER capped at 1 and keeps its word count as weight |
+| `_cvqa_es`, `_cvqa_pt`, `_cvqa_hi` | the `_cvqa_v2` rules plus the number words of the language |
+| `_cvqa`, `_samsum` | earlier rounds of regeneration: `_cvqa` is `_cvqa_v2` without the short-reference rule, `_samsum` is `_samsum_v2` without chat spellings |
+| `_samsum_v2` | the `_cvqa_v2` rules plus chat spellings rewritten to the spoken form (`u` = `you`, `gonna` = `going to`) |
 | `_zh_phonetic` | CER on the letters of the tonal pinyin (homophones are not errors); section-aware Chinese numeral parser |
 | `_zhph` | CER on tonal pinyin syllables, one token per character; every written form of a number canonicalised first (2016 / 二零一六, 1000万 / 一千万, 17.4% / 百分之十七点四) |
-| `_ja` | before the kana reading: parenthesised Latin glosses dropped, `%`, decimals, fractions and kanji numerals unified |
+| `_ja` | before the kana reading: parenthesised Latin glosses dropped; digits, decimals, fractions and `%` written as kanji numerals |
 | `_jasrc` | a trailing "(English article ...)" source note is dropped from both sides |
 | `_ko_v2` | section-aware Sino-Korean numeral parser with decimals, minus and fractions; parenthesised Latin glosses dropped; vowels pronounced alike merged |
 | `+translit` | `ko_translit.py`: a Latin-script term that the recogniser wrote in Hangul is forgiven when the Hangul sounds like it; a dropped gloss is optional (scored with and without, lower wins); the clip weight stays the reference length under the base profile |
-
-The profiles marked "no" were defined only on the compute cluster that produced the
-release and were not available to this port. They add language-specific number words
-(and, for SAMSum, chat shorthand); the fallback is stricter, so errors computed here for
-those rows are usually higher than the released values.
-
-Note 1: the definitions ported for `_zh_phonetic` and `_ja` are the latest copies
-available to this port. Part of the released Global MMLU values for these two languages
-was computed with a later revision of the same profile (it reads digits out in Japanese
-and treats `%` differently in Chinese), so a minority of rows with numbers do not
-reproduce.
 
 Unit and merge rule behind the released value:
 
@@ -217,29 +213,56 @@ Unit and merge rule behind the released value:
 | CrossSum | whole article | article (1 clip) | Qwen3-ASR + Omnilingual | - |
 | SAMSum | turn, as read by each speaker | dialogue x pairing | Qwen3-ASR only | reference length of the turn; each turn contributes the clip of the voice that reads it in the pairing; turns with an empty reference are left out |
 
-Check against the release (run once for this port, CPU only): reference/transcript pairs
-of released clips were re-scored with this code and compared with the stored value
-(tolerance 1e-6; samples of up to 3,000 clips per language for Global MMLU and SAMSum,
-750-850 articles per language for CrossSum, half of each sample taken from clips with a
-non-zero error).
+#### Check against the release
+
+Run once for this port, CPU only, on reference/transcript pairs of released clips.
+
+1. *Against the original scorer.* The same pairs were scored by this code and by the scorer
+   used on the compute cluster; error rate and reference length agree on every pair
+   (3,000 clips per language for Global MMLU, CVQA and SAMSum; 60 short articles per
+   language for CrossSum; the Chinese and Japanese CrossSum profiles and the Korean
+   transliteration tolerance are not part of that scorer and were checked against stored
+   values only).
+2. *Against the stored values* (tolerance 1e-6; half of each sample taken from clips with a
+   non-zero error):
 
 | Dataset | Language | Reproduced |
 |---|---|---|
-| Global MMLU | en | 3000 / 3000 |
-| Global MMLU | ko | 3000 / 3000 |
+| Global MMLU | en, ja, ko, es, it, pt, hi | 3000 / 3000 each (ja 2999) |
 | Global MMLU | zh | 2983 / 3000 |
-| Global MMLU | ja | 2577 / 3000 |
-| Global MMLU | es, fr, de, it, pt, hi (fallback profile) | 2603, 2702, 2726, 2684, 2647, 2690 / 3000 |
+| Global MMLU | fr | 2820 / 3000; 3000 / 3000 with `_fr_no_acronyms` for the rest |
+| Global MMLU | de | 2835 / 3000; 3000 / 3000 with `_de_no_acronyms` for the rest |
 | CrossSum | en, zh, ja, ko, es, fr, pt, hi | all sampled articles (849, 776, 750, 750, 827, 761, 760, 751) |
-| SAMSum | en (fallback profile) | 2397 / 2888 |
-| CVQA | all | not checked: no clip-level release scores with transcripts were available |
+| SAMSum | en | 2888 / 2888 |
+| CVQA | en, hi, ja, ko, zh | 3000 / 3000 clip scores of the regeneration ledgers each (zh 2949 / 2949) |
+| CVQA | en, zh, ja, ko, es, pt, hi | 800 / 800 question scores each, recomputed from both systems' transcripts with the merge rule above |
+
+Known residuals, all in Global MMLU:
+
+- **French, German.** The rule that spells initialisms with letter names was added to these
+  two profiles during the campaign, and rows scored before were not re-scored. Of the rows
+  where the rule changes the result (about 5% of rows), roughly 90% carry the earlier value,
+  which `unified_sym_num_fr_no_acronyms` / `unified_sym_num_de_no_acronyms` reproduce;
+  every sampled row is reproduced by one of the two.
+- **Chinese.** About 0.2% of rows (mostly original audio with an Omnilingual transcript) carry a value
+  computed before numbers in the reference were expanded like those of the transcript.
+- **Japanese.** One sampled row (a reference made of two eight-digit numbers) differs from
+  the stored value by 0.036; not explained.
 
 ### ASV gate
 
 The score is the cosine similarity between the speaker embeddings of a clip and of the
-speaker's reference clip. There is no absolute threshold: in regeneration, the median
-similarity of a speaker's candidates must be at least the median similarity of the
-audio they replace minus 0.03.
+speaker's reference clip. There is no absolute threshold. In regeneration the gate is
+relative and per speaker, with a tolerance of 0.03, in one of two forms (`config.ASV_GATE`):
+
+| Dataset | Gate |
+|---|---|
+| Global MMLU, CrossSum | median(candidates) >= median(all original clips of the items that passed) - 0.03 |
+| CVQA | median over the candidates of (candidate - the clip it replaces) >= -0.03. English used the first form; the last Hindi round counted only clips of at least 1.5 s |
+| SAMSum | the paired form, counting only pairs in which both clips last at least 1.5 s (all pairs when fewer than 3 qualify) |
+
+The paired form exists because a short option clip scores lower than the long question clip
+of the same voice, so the first form is biased when only options are regenerated.
 
 ### Regeneration
 
@@ -248,10 +271,10 @@ audio they replace minus 0.03.
 | Recipes (`default`) | temperature 0.3 / guidance 0.5, then temperature 0.1 / guidance 0.3; exaggeration 0.5, 100-character segments |
 | Recipes (`resample`) | temperature 0.8 / guidance 0.5, then temperature 0.8 / guidance 0.3 |
 | Seed | first 4 bytes of SHA-256 over run id, speaker, item, clip and recipe |
-| Search depth | items with an original error below 0.15 get the first recipe only |
-| Text | digits, `$`, `%` written out as words before synthesis |
+| Search depth | CrossSum: items with an original error below 0.15 get the first recipe only; other datasets: both recipes |
+| Text | digits, decimals, fractions, `$`, `%` written out in the words of the language; French/German initialisms spelled with letter names; Korean/Japanese Latin glosses dropped; chat spellings rewritten when the profile has them (`regenerate.tts_text`) |
 | A candidate set passes when | every ASR system of the dataset returned a transcript, item error < 0.1 and < the original item error |
-| Speaker gate | median similarity of candidates >= median of the originals - 0.03 |
+| Speaker gate | see [ASV gate](#asv-gate) |
 | Without a passing candidate | the original audio is kept |
 
 ## Differences from the pipeline used for the release
@@ -262,17 +285,12 @@ audio they replace minus 0.03.
   telemetry, sharding and append-only event ledgers with checksums are replaced by
   "skip if the output exists" and one results file per stage. In production the TTS
   generator, the two ASR systems and the ASV model ran as separate worker processes.
-- **Scoring profiles.** The profiles of Global MMLU in Spanish, French, German, Italian,
-  Portuguese and Hindi, of CVQA in English, Spanish, Portuguese and Hindi, and of SAMSum
-  are not included (see [Scoring profiles](#scoring-profiles)); those rows are scored with
-  the base profile. For Chinese and Japanese Global MMLU a later revision of the profile
-  was used for part of the release.
+- **Profile revisions.** Part of the French, German and Chinese Global MMLU values was
+  computed with an earlier revision of the profile and never re-scored
+  (see [Check against the release](#check-against-the-release)).
 - **Finalisation.** The released values pool every transcript ever produced for the
   installed audio (several ASR passes, regeneration ledgers) and take the lowest error per
   clip. `asr_gate.py` scores one transcript per system.
-- **Text verbalisation before regeneration.** Only the generic rule is ported (the
-  scorer's symbol expansion, i.e. English digits/`$`/`%` and Korean/Chinese symbols).
-  The dedicated Korean, Japanese and Chinese number verbalisers are not.
 - **Decoder change for Chinese, Japanese and Korean.** In regeneration the release
   restricted a stopping heuristic of the Chatterbox decoder (stop on a repeated speech
   token) to the point where the whole text had been read. That is a patch to Chatterbox
@@ -282,8 +300,12 @@ audio they replace minus 0.03.
 - **Candidate selection.** Production kept every validated candidate in a ledger and,
   when an item had several passing candidate sets, promoted the one with the lowest
   error (ties: higher speaker similarity). This port stops at the first passing set.
-- **Speaker-gate baseline.** The baseline here is the median similarity of the original
-  clips of all flagged items of the speaker.
+- **Speaker gate with few long clips.** For multiple-choice data, when fewer than three
+  regenerated clips were long enough, production deferred to a speaker-similarity check on
+  the re-assembled prompt. This port compares all pairs instead, as production did for SAMSum.
+- **Search rounds.** Production repeated the search over the still-failing items with new
+  run ids (new seeds) and changed profile and gate settings between rounds (noted in the
+  tables above). An "exploratory" recipe pair existed for a pilot and is not included.
 - **Segment silence in regeneration.** `regenerate.py` joins the segments of a candidate
   with the silence of the first pass for that dataset.
 - **Dialogue turns and the 25 pairings.** `tts_dialogue.py` takes the speaker lists as

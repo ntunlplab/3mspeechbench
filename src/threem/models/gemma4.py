@@ -2,8 +2,9 @@
 
 Requires a ``transformers`` release with Gemma 4 support
 (``AutoModelForMultimodalLM``), plus ``accelerate``, ``torchvision`` and
-``librosa``. Content order is (image,) audio window(s), text; thinking is disabled;
-decoding is greedy. Gemma 4 takes at most 30 s per audio input, so long
+``librosa``. Port of the single-request path of the paper's runner: content order
+is image (CVQA), audio window(s), text; thinking is disabled; decoding is greedy.
+The paper's runs batched requests (left-padded); this adapter sends one at a time. Gemma 4 takes at most 30 s per audio input, so long
 recordings are sent as consecutive windows.
 
 Environment overrides: ``GEMMA4_MODEL_PATH`` (local checkpoint directory),

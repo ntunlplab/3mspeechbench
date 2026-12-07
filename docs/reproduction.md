@@ -1,16 +1,9 @@
 # Reproducing the paper: what matches and what does not
 
-This page separates three things for every model: what the paper's runs are **known**
-to have done (from the inference code, the metadata stored with each result, and the
-run logs), what this repository **implements**, and what is an **assumption** because
-the corresponding launcher was not available when the repository was assembled.
-
-The paper's runs were made with two code bases: the inference code this repository
-is ported from, and a copy of it on the GPU cluster that added local serving for
-Gemma 3n and Phi-4-MM, batched Gemma 4 inference and the Kimi-Audio runner. Only the
-first was available here. For the second, the facts below come from the metadata it
-wrote into every result (`backend`, served model name, number of audio parts,
-precision, generation settings) and from the run logs.
+For every model this page states what the paper's runs did, what this repository
+implements, and what still differs. The adapters are ported from the inference code
+of the paper's runs, including the launchers used on the GPU cluster; the launch
+recipes below keep only the model-related flags.
 
 ## Settings shared by all models
 
@@ -18,9 +11,10 @@ precision, generation settings) and from the run logs.
 |---|---|---|
 | Prompts | Appendix of the paper | identical (`threem/prompts.py`) |
 | Decoding | temperature 0 | temperature 0 / `do_sample=False` |
+| Chunking models | Gemma 3n, Gemma 4, Phi-4-MM get windows; Qwen3-Omni, Voxtral and Kimi-Audio get the whole recording | same |
 | Output limit | 8,192 tokens (multiple choice), 256 (summarization) | same |
 | Audio windows for chunking models | 25 s (multiple choice; whole clip if shorter than 25 s), 29 s (CrossSum, only when the article lasts 30 s or more; SAMSum) | same (`threem/config.py`). The paper's text rounds this to "30-second chunking". |
-| Trailing sliver | a last window shorter than 0.2 s is dropped | same |
+| Trailing sliver | a last window shorter than 0.2 s is dropped (introduced during the first Global MMLU runs) | same |
 | Items | see "Evaluation subset" in [`metrics.md`](metrics.md) | `--subset paper` |
 | Audio container | 16-bit WAV | the release stores the same audio as 16-bit FLAC; adapters decode it to 16-bit WAV |
 
@@ -31,96 +25,116 @@ the exception is one question whose last window lasts 0.18 s.
 
 ## Per model
 
+All servers ran vLLM 0.13 with `--dtype bfloat16`. `--gpu-memory-utilization`,
+`--max-num-seqs` and ports were chosen per job to share cards and are not part of
+the recipe.
+
 ### Qwen3-Omni 30B (`qwen3-omni`)
 
-* Known: vLLM in-process engine (vLLM 0.13), content order text, image, audio;
-  whole recording as one audio input; temperature 0 with `top_p = 1`, `top_k = -1`,
-  seed 1234; no talker / audio output.
-* Implemented: ported from that code.
-* Not carried over: the engine batch size of the paper's runs (up to 48 sequences);
-  this adapter sends one request at a time, which should not change greedy outputs
-  but was not verified.
+* Paper: vLLM in-process engine, content order text, image, audio; whole recording
+  as one audio input; temperature 0 with `top_p = 1`, `top_k = -1`, seed 1234;
+  text output only.
+* Here: ported from that code.
+* Differs: the paper's runs submitted up to 48 requests per engine step; this
+  adapter sends one at a time.
 
 ### Voxtral Small 24B / Mini 3B (`voxtral-small`, `voxtral-mini`)
 
-* Known: vLLM OpenAI-compatible server, request built with `mistral_common`
-  (audio first, then text), whole recording as one audio input.
-* Implemented: ported from that code. The default endpoint is
-  `http://127.0.0.1:8001/v1`; the port is only a default (the paper's runs used
-  several) and is set with `--base-url` or `THREEM_BASE_URL`.
+* Paper: vLLM server, request built with `mistral_common` (audio first, then
+  text), whole recording as one audio input, temperature 0.
+
+  ```bash
+  vllm serve mistralai/Voxtral-Mini-3B-2507 --dtype bfloat16 \
+      --tokenizer_mode mistral --config_format mistral --load_format mistral \
+      --max-model-len 32768 --limit-mm-per-prompt '{"audio":1}' --port 8001
+  ```
+
+* Here: ported from that code. The default endpoint is `http://127.0.0.1:8001/v1`;
+  the port is only a default (set `--base-url` or `THREEM_BASE_URL`).
 
 ### Gemma 4 E4B / E2B (`gemma-4-e4b`, `gemma-4-e2b`)
 
-* Known: Hugging Face Transformers, `bfloat16`, thinking disabled, greedy decoding,
-  windows as separate audio inputs. The paper's runs were **batched** (batch size
-  16 on Global MMLU, 8 on CVQA and SAMSum, 1 to 2 on CrossSum).
-* Implemented: the single-request path of the same code, `bfloat16` by default
-  (`GEMMA4_DTYPE` overrides).
-* Assumptions: (1) the batched runner was not available, so padding inside a batch
-  may cause small numeric differences from this unbatched adapter; (2) **image
-  input for CVQA** is our own addition, placed first in the message (image, audio
-  windows, text). The code that produced the paper's Gemma 4 CVQA numbers was not
-  available and the order it used is unknown. This path has not been run.
+* Paper: Hugging Face Transformers (`AutoModelForMultimodalLM`), `bfloat16`,
+  `device_map="auto"`, thinking disabled, `do_sample=False`. One message: image
+  (CVQA) first, then one audio item per window, then the text instruction.
+  Requests were batched with left padding (batch size 16 on Global MMLU, 8 on CVQA
+  and SAMSum, 1 to 2 on CrossSum), falling back to single requests when the
+  processor could not batch or memory ran out.
+* Here: the single-request path of the same code, same message layout, `bfloat16`.
+* Differs: no batching. Padding inside a batch can change floating-point results
+  slightly, so outputs may differ from the paper's batched runs in rare cases.
 
 ### Gemma 3n E4B / E2B (`gemma-3n-e4b`, `gemma-3n-e2b`)
 
-* Known: served by a local vLLM 0.13 server through its OpenAI-compatible API,
-  under the model names `google/gemma-3n-E4B-it` / `google/gemma-3n-E2B-it`; each
-  window is one audio input; the multimodal limit was raised to 16 audio inputs per
-  prompt; on CVQA one request was in flight at a time. On SAMSum the server
-  launcher set `VLLM_PAD_AUDIO_CHUNKS=1 VLLM_PAD_AUDIO_SECONDS=29`, introduced
-  because vLLM 0.13 crashes on prompts whose audio inputs have unequal lengths.
+* Paper: local vLLM server, OpenAI-compatible API. One message: image (CVQA), one
+  `input_audio` part per window, text; temperature 0, `top_p = 1`.
+
+  ```bash
+  vllm serve google/gemma-3n-E4B-it --dtype bfloat16 --max-model-len 16384 \
+      --limit-mm-per-prompt '{"audio":16,"image":1}'
+  # CrossSum: --max-model-len 32768 --limit-mm-per-prompt '{"audio":48}'
+  # SAMSum:   --max-model-len 8192  --limit-mm-per-prompt '{"audio":16}'
+  ```
+
+* **Audio padding.** vLLM 0.13 stacks the audio features of everything in one
+  scheduler step and the engine dies when clips differ in length. For CrossSum and
+  SAMSum the client therefore padded every audio window of a request with trailing
+  silence to one common length of at least 29 s (the window length), so every clip
+  the engine saw had the same size. Set `THREEM_PAD_AUDIO_SECONDS=29` to do the
+  same. The Global MMLU and CVQA launchers did not set it; there a crashed
+  engine was restarted and the request repeated (next point), and CVQA was run
+  with one request in flight.
+* **Retry.** When a request failed, the client waited for the server to answer on
+  `/health` and retried once; if the request carried several windows, the retry
+  sent the whole recording as a single audio input. Ported.
 * Known deviation inside the paper's data: on English CrossSum, the Gemma 3n
   results for 105 long articles (1,050 of 3,000 summaries) were produced from the
   whole recording instead of 29 s windows and were not re-run.
-* Implemented: a generic OpenAI-compatible adapter (image, audio windows, text;
-  base64 WAV). Its request format is the one of the earlier hosted-API runs of the
-  same models, not a port of the cluster's client.
-* Assumptions: the vLLM launch command is not reproduced here, and the code behind
-  the two `VLLM_PAD_*` variables was not available. `THREEM_PAD_AUDIO_SECONDS=29`
-  pads every window with trailing silence to 29 s, which is our reading of those
-  variables; it is **off by default**, and whether padding was also active for
-  datasets other than SAMSum is unknown.
-
-  Example:
+* Here: port of that client (HTTP through `requests` instead of the `openai`
+  package).
 
   ```bash
   export THREEM_BASE_URL=http://127.0.0.1:8000/v1
   export THREEM_SERVED_MODEL=google/gemma-3n-E4B-it
-  python -m threem.infer.mcqa --dataset global_mmlu --model gemma-3n-e4b --subset paper
+  export THREEM_PAD_AUDIO_SECONDS=29        # CrossSum and SAMSum
+  python -m threem.infer.summarization --dataset crosssum --model gemma-3n-e4b --subset paper
   ```
 
 ### Phi-4-MM (`phi-4-mm`)
 
-* Known: served by a local vLLM 0.13 server with the model's LoRA adapters; audio
-  requests went to the adapter served as `speech`, image + audio requests (CVQA) to
-  the one served as `vision`. CVQA images were downscaled to a long side of 1,344
-  pixels because full-size photos crashed the server's image transform. The
-  earlier hosted-API client retried a request once without its last audio window
-  when the processor rejected it.
-* Implemented: the generic adapter with `image_max_side=1344` and that retry.
-  Set the adapter names of your server:
+* Paper: same server and client as Gemma 3n, with the model's LoRA adapters.
+  Audio requests went to the adapter served as `speech`, image + audio requests
+  (CVQA) to the one served as `vision`.
 
   ```bash
+  vllm serve microsoft/Phi-4-multimodal-instruct --dtype bfloat16 --trust-remote-code \
+      --max-model-len 16384 --limit-mm-per-prompt '{"audio":16,"image":1}' \
+      --enable-lora --max-lora-rank 320 --max-loras 2 \
+      --lora-modules speech=<weights>/speech-lora vision=<weights>/vision-lora
   export THREEM_BASE_URL=http://127.0.0.1:8000/v1
   export THREEM_SERVED_MODEL=speech THREEM_SERVED_MODEL_IMAGE=vision
   ```
 
-* Assumptions: the resampling filter (Lanczos) and the JPEG re-encoding of
-  downscaled images are ours; the vLLM launch command is not reproduced. In a
-  sample of 600 stored CrossSum results the retry was never used, and whether the
-  cluster's client kept it is unknown.
+* **Images.** CVQA images whose longer side exceeds 1,344 pixels were downscaled
+  to that size and re-encoded as JPEG (quality 92), because larger photos crash
+  vLLM's image transform for this model; smaller images were sent unchanged. No
+  other model's images were resized. Ported (`image_max_side=1344`).
+* No audio padding was used for this model; the retry rule is the one above.
 
 ### Kimi-Audio 7B (`kimi-audio`)
 
-* Known: run with the official `kimia_infer` package on one GPU, temperature 0,
-  text output only. It was not evaluated on CVQA (no image input).
-* Implemented: an adapter written against the public `kimia_infer` API.
-* Assumptions: **everything except the facts above.** The runner used for the
-  paper was not available, so the message layout (text instruction, then the
-  whole recording as one audio input, no windows) and all sampling arguments other than `text_temperature = 0` (they are the
-  values of the official example) are ours. The API does not report a finish
-  reason, so truncated replies cannot be detected for this model.
+* Paper: the official `kimia_infer` package, `load_detokenizer=False`, one request
+  at a time. Messages: the text instruction, then the whole recording as one
+  audio message (no windows). Sampling arguments: `text_temperature = 0`,
+  `audio_temperature = 0`, `audio_top_k = 5`, both repetition penalties 1.0
+  (windows 64 / 16), `output_type = "text"`. It was not evaluated on CVQA.
+* Here: ported from that runner.
+* Differs: `text_top_k` was 20 on the multiple-choice tasks and 5 on
+  summarization in the paper's runs; it is 5 here. With a text temperature of 0
+  the official sampler is expected to take the arg-max regardless of `top_k`; we
+  did not verify this against the package source.
+* The package does not report a finish reason. As in the paper's runner it is
+  derived from the reply's token count when the tokenizer is reachable.
 
 ## Metrics
 
@@ -140,8 +154,18 @@ the exception is one question whose last window lasts 0.18 s.
 * The answer parser is the newer one for Global MMLU and the earlier one for CVQA
   (`--parser auto`), as in the paper.
 
+## Remaining differences and assumptions
+
+* Requests are sent one at a time; the paper's runs used batching (Gemma 4) or
+  several concurrent requests per server (all vLLM models).
+* The Hugging Face checkpoints are loaded by name; the paper's runs used local
+  copies of the same checkpoints.
+* Library versions other than vLLM 0.13 are not pinned by this repository.
+* Kimi-Audio `text_top_k` (see above).
+
 ## Not verified in this repository
 
 No model adapter was executed against a real model, BERTScore was not re-run, and
-C<sup>sum</sup> was not re-run with a real extractor. Expect differences of the
-size of run-to-run serving noise, plus the assumptions listed above.
+C<sup>sum</sup> was not re-run with a real extractor. The request-building logic of
+the OpenAI-compatible adapter (layout, padding, retry, image downscaling) is covered
+by unit tests with a mocked server.

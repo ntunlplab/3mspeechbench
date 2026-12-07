@@ -26,12 +26,19 @@ import unicodedata
 from decimal import Decimal
 from typing import FrozenSet, List, Tuple
 
+import number_words
 from config import CER_LANGUAGES, WER_LANGUAGES
 
 DEFAULT_PROFILE = "unified_sym_num"
 
 # Profile flags
-#   ja_num_v2             Japanese: glosses dropped, % / decimals / kanji numerals unified before the kana reading
+#   num_words:<lang>      digits, decimals and percentages of that language written out as words on both sides
+#   acronym_letters       French, German: all-caps initialisms and lone capitals spelled with letter names
+#   fold_accents          diacritics removed (options that are proper nouns from many languages)
+#   join_compounds        texts that are equal once every separator is removed count as identical
+#   short_ref_cer         a reference of one or two words is scored by CER (capped at 1), keeping its word count
+#   chat_spelling         English: informal chat spellings rewritten to the spoken standard form
+#   ja_num_v2             Japanese: glosses dropped; digits, % and decimals written as kanji numerals before the kana reading
 #   ja_strip_source_note  Japanese: drop the trailing "(English article ...)" source note of news articles
 #   zh_phonetic           Chinese CER on tonal pinyin instead of characters
 #   zh_syllable           ... one token per syllable (per character) instead of per pinyin letter
@@ -41,8 +48,26 @@ DEFAULT_PROFILE = "unified_sym_num"
 #   strip_latin_gloss     Korean: parenthesised Latin glosses are dropped
 #   ko_vowel_merge        Korean: vowels that are pronounced alike are merged
 _KO_V2 = frozenset({"ko_num_v2", "strip_latin_gloss", "ko_vowel_merge"})
+_SHORT_OPTIONS = frozenset({"fold_accents", "join_compounds", "short_ref_cer"})
 PROFILES = {
     "unified_sym_num": frozenset(),
+    "unified_sym_num_es": frozenset({"num_words:es"}),
+    "unified_sym_num_pt": frozenset({"num_words:pt"}),
+    "unified_sym_num_fr": frozenset({"num_words:fr", "acronym_letters"}),
+    "unified_sym_num_it": frozenset({"num_words:it"}),
+    "unified_sym_num_de": frozenset({"num_words:de", "acronym_letters"}),
+    "unified_sym_num_hi": frozenset({"num_words:hi"}),
+    # French and German as scored before the acronym rule was added; most released rows that
+    # contain an acronym still carry this value (see README)
+    "unified_sym_num_fr_no_acronyms": frozenset({"num_words:fr"}),
+    "unified_sym_num_de_no_acronyms": frozenset({"num_words:de"}),
+    "unified_sym_num_cvqa": _SHORT_OPTIONS - {"short_ref_cer"},   # first CVQA regeneration rounds
+    "unified_sym_num_cvqa_v2": _SHORT_OPTIONS,
+    "unified_sym_num_cvqa_es": _SHORT_OPTIONS | {"num_words:es"},
+    "unified_sym_num_cvqa_pt": _SHORT_OPTIONS | {"num_words:pt"},
+    "unified_sym_num_cvqa_hi": _SHORT_OPTIONS | {"num_words:hi"},
+    "unified_sym_num_samsum": _SHORT_OPTIONS,
+    "unified_sym_num_samsum_v2": _SHORT_OPTIONS | {"chat_spelling"},
     "unified_sym_num_ja": frozenset({"ja_num_v2"}),
     "unified_sym_num_jasrc": frozenset({"ja_strip_source_note"}),
     "unified_sym_num_zh_phonetic": frozenset({"zh_phonetic", "zh_num_v2"}),
@@ -386,7 +411,7 @@ def int_to_english_words(n: int) -> str:
 
 
 _DECIMAL_POINT = re.compile(r"(?<=\d)\.(?=\d)")
-_EN_DOLLAR = re.compile(r"\$([\d,]+)")
+_EN_DOLLAR = re.compile(r"\$(\d[\d,]*)")
 _EN_NUMBER = re.compile(r"\b\d+\b")
 
 
@@ -394,8 +419,7 @@ def _expand_english(text: str) -> str:
     text = _DECIMAL_POINT.sub(" point ", text)
 
     def money(match: re.Match) -> str:
-        digits = match.group(1).replace(",", "")
-        return f"{int_to_english_words(int(digits))} dollars" if digits else match.group(0)
+        return f"{int_to_english_words(int(match.group(1).replace(',', '')))} dollars"
 
     text = _EN_DOLLAR.sub(money, text)
     text = _EN_NUMBER.sub(lambda m: int_to_english_words(int(m.group(0))), text)
@@ -425,10 +449,20 @@ def _expand_chinese(text: str) -> str:
     return text.replace("%", " 百分之 ")
 
 
-def expand_symbols(text: str, lang: str) -> str:
-    """Write digits and symbols the way they are read; identity for other languages."""
+_NUM_WORDS = {"es": number_words.map_symbols_spanish, "pt": number_words.map_symbols_portuguese,
+              "fr": number_words.map_symbols_french, "it": number_words.map_symbols_italian,
+              "de": number_words.map_symbols_german, "hi": number_words.map_symbols_hindi}
+
+
+def expand_symbols(text: str, lang: str, profile: str = DEFAULT_PROFILE) -> str:
+    """Write digits and symbols the way they are read; identity where the profile has no rule for the language."""
     if not text:
         return text
+    flags = profile_flags(profile)
+    if f"num_words:{lang}" in flags:
+        if lang in ("fr", "de"):
+            return _NUM_WORDS[lang](text, acronyms="acronym_letters" in flags)
+        return _NUM_WORDS[lang](text)
     if lang == "en":
         return _expand_english(text)
     if lang == "ko":
@@ -464,12 +498,8 @@ def ko_vowel_merge(text: str) -> str:
 
 
 def _ja_num_normalize(text: str) -> str:
-    text = strip_latin_gloss(text)
-    text = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"\1パーセント", text)
-    text = _DECIMAL_POINT.sub("点", text)
-    text = _normalize_chinese_numbers_v2(text)
-    text = re.sub(r"(\d+)\s*分の\s*(\d+)", r"\2/\1", text)
-    return re.sub(r"マイナス\s*(?=\d)", "-", text)
+    """Digits become kanji numerals (not the reverse): the kana converter reads kanji numerals, not digits."""
+    return number_words.ja_verbalize_numbers(strip_latin_gloss(text))
 
 
 _JA_SOURCE_NOTE = re.compile(r"\s*[（(]\s*英語記事")
@@ -508,8 +538,17 @@ def normalize_text(text: str, lang: str, profile: str = DEFAULT_PROFILE, numbers
     """``numbers=False`` skips the numeral rewrite, for callers that canonicalised numbers already."""
     if text is None:
         return ""
-    text = unicodedata.normalize("NFKC", text).lower()
-    ko_flags = profile_flags(profile) if lang == "ko" else frozenset()
+    flags = profile_flags(profile)
+    text = unicodedata.normalize("NFKC", text)
+    if "fold_accents" in flags:
+        text = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+        text = unicodedata.normalize("NFC", text)
+    if "acronym_letters" in flags and lang in ("fr", "de"):   # before lower-casing: keyed on capitals
+        text = number_words.expand_acronyms(text, {"fr": "French", "de": "German"}[lang])
+    text = text.lower()
+    if "chat_spelling" in flags and lang == "en":
+        text = number_words.expand_chat_spelling(text)
+    ko_flags = flags if lang == "ko" else frozenset()
     if "strip_latin_gloss" in ko_flags:
         text = strip_latin_gloss(text)
     if numbers:
@@ -525,7 +564,7 @@ def normalize_text(text: str, lang: str, profile: str = DEFAULT_PROFILE, numbers
 
 
 def _normalized(text: str, lang: str, profile: str, numbers: bool = True) -> str:
-    return normalize_text(expand_symbols(text, lang), lang, profile, numbers)
+    return normalize_text(expand_symbols(text, lang, profile), lang, profile, numbers)
 
 
 def prepare(reference: str, hypothesis: str, lang: str, profile: str = DEFAULT_PROFILE) -> Tuple[str, str]:
@@ -539,6 +578,10 @@ def prepare(reference: str, hypothesis: str, lang: str, profile: str = DEFAULT_P
 def word_tokens(ref: str, hyp: str, lang: str, profile: str = DEFAULT_PROFILE) -> Tuple[List[str], List[str]]:
     """Tokens of the "WER" figure: words, or characters for character-scored languages."""
     ref_n, hyp_n = _normalized(ref, lang, profile), _normalized(hyp, lang, profile)
+    if "join_compounds" in profile_flags(profile):
+        squashed = [re.sub(r"[^\w]", "", t.replace(" ", "")) for t in (ref_n, hyp_n)]
+        if squashed[0] and squashed[0] == squashed[1]:
+            return ref_n.split() or [ref_n], ref_n.split() or [ref_n]
     if lang in CER_LANGUAGES:
         return list(ref_n.replace(" ", "")), list(hyp_n.replace(" ", ""))
     return ref_n.split(), hyp_n.split()

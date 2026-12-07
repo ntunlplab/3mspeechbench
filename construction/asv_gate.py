@@ -10,7 +10,8 @@ Audio is loaded at the sample rate of the configuration and truncated to its
 
 There is no absolute similarity threshold. The regeneration gate is relative, per speaker:
 the median similarity of the candidate clips must be at least the median similarity of
-the audio they replace minus 0.03 (``speaker_gate_passes``).
+the original audio minus 0.03 (``speaker_gate_passes``), or, clip by clip, the median of
+(candidate - the clip it replaces) must be at least -0.03 (``paired_gate_passes``).
 
 Input ``--manifest``: JSONL with at least ``speaker`` and ``wav`` per line (the manifest of
 the TTS scripts works). Output ``--out``: the same lines with ``cosine``.
@@ -90,6 +91,13 @@ def speaker_gate_passes(baseline_scores: Sequence[float], candidate_scores: Sequ
     if not baseline_scores or not candidate_scores:
         raise ValueError("the speaker gate needs at least one baseline and one candidate score")
     return statistics.median(candidate_scores) >= statistics.median(baseline_scores) - max_drop
+
+
+def paired_gate_passes(pairs: Sequence[tuple], max_drop: float = C.ASV_MAX_MEDIAN_DROP) -> bool:
+    """median(candidate - original) >= -max_drop over ``(candidate score, score of the clip it replaces)``."""
+    if not pairs:
+        raise ValueError("the paired speaker gate needs at least one pair")
+    return statistics.median(candidate - original for candidate, original in pairs) >= -max_drop
 
 
 def add_model_arguments(parser: argparse.ArgumentParser) -> None:

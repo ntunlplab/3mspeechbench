@@ -16,7 +16,7 @@ import argparse
 from typing import Dict, Iterable, List, Optional, Sequence
 
 import text_norm
-from config import ASR_ERROR_THRESHOLD, CER_LANGUAGES, get_language, release_profile, scoring_profile
+from config import ASR_ERROR_THRESHOLD, CER_LANGUAGES, RELEASE_PROFILE, get_language, release_profile
 
 
 def edit_distance(ref: Sequence[str], hyp: Sequence[str]) -> int:
@@ -55,10 +55,15 @@ def compute_wer_cer(reference: str, hypothesis: str, lang: str,
     reference, hypothesis = text_norm.prepare(reference, hypothesis, lang, profile)
     ref_w, hyp_w = text_norm.word_tokens(reference, hypothesis, lang, profile)
     ref_c, hyp_c = text_norm.char_tokens(reference, hypothesis, lang, profile)
-    return {
+    scores = {
         "wer": error_rate(ref_w, hyp_w), "wer_N": float(len(ref_w)),
         "cer": error_rate(ref_c, hyp_c), "cer_N": float(len(ref_c)),
     }
+    # WER on one or two words only takes the values 0, 0.5, 1, ...; such references are scored on
+    # characters, capped at 1, and keep their word count as weight.
+    if "short_ref_cer" in text_norm.profile_flags(profile) and 0 < len(ref_w) <= 2:
+        scores["wer"] = min(scores["cer"], 1.0)
+    return scores
 
 
 def primary_metric(lang: str) -> str:
@@ -213,8 +218,10 @@ def selftest() -> None:
     check("ko v2 numerals", text_norm.normalize_text("삼억 오천만", "ko", "unified_sym_num_ko_v2"), "350000000")
     check("ko v2 gloss and vowels", text_norm.normalize_text("개루프(open loop)", "ko", "unified_sym_num_ko_v2"), "게루프")
     check("ja source note", text_norm.strip_ja_source_note("本文です。（英語記事 Some (nested) headline）"), "本文です。")
-    check("release profile table", (release_profile("crosssum", "ja"), scoring_profile("global_mmlu", "de")),
-          ("unified_sym_num_jasrc", "unified_sym_num"))
+    check("release profile table", (release_profile("crosssum", "ja"), release_profile("global_mmlu", "de")),
+          ("unified_sym_num_jasrc", "unified_sym_num_de"))
+    check("release profiles implemented", sorted(p for p in set(RELEASE_PROFILE.values())
+                                                 if text_norm.base_profile(p) not in text_norm.PROFILES), [])
 
     # Real reference/transcript pairs of released clips; the expected values are the released ones.
     check("release en 1", primary_error("150 years", "One hundred and fifty years.", "en")["error"], 1 / 4)
@@ -229,6 +236,28 @@ def selftest() -> None:
     check("release ko numeral", primary_error("다음 근육 중 제1새궁에서 파생된 것은 어느 것입니까?",
                                               "다음 근육 중 제이세공에서 파생된 것은 어느 것입니까?", "ko", ko)["error"], 2 / 22)
     check("ko translit off", primary_error("굴곡(Flexion)", "불곡 플렉션.", "ko", "unified_sym_num_ko_v2")["error"], 2.0)
+
+    def released(name, reference, hypothesis, lang, profile, error, n=None):
+        scored = primary_error(reference, hypothesis, lang, profile)
+        check(name, scored["error"], float(error))
+        if n is not None:
+            check(name + " (weight)", scored["n"], float(n))
+
+    released("release es", "1,3,4", "uno como tres cuatro", "es", "unified_sym_num_es", 1 / 4, 4)
+    released("release pt", "48 horas", "Quarente e oito horas.", "pt", "unified_sym_num_pt", 1 / 4, 4)
+    released("release fr", "96 heures.", "Neuf ans seize heures.", "fr", "unified_sym_num_fr", 2 / 4, 4)
+    released("release fr letter", "B12 icosaèdres", "b 12 icosaèdre", "fr", "unified_sym_num_fr", 2 / 3, 3)
+    fr_pair = ("L'individu SCNT n'a pas de matériel génétique.", "L'individu sain n'a pas de matériel génétique.")
+    released("release fr earlier revision", *fr_pair, "fr", "unified_sym_num_fr_no_acronyms", 1 / 9, 9)
+    released("fr acronym spelled", *fr_pair, "fr", "unified_sym_num_fr", 4 / 12, 12)
+    released("release it", "1:05", "uno cinco", "it", "unified_sym_num_it", 1 / 2, 2)
+    released("release de", "Glukose-6-Phosphat.", "glukose sechs fosfat", "de", "unified_sym_num_de", 1 / 3, 3)
+    released("release de decimal", "2,3", "zwei Komma.", "de", "unified_sym_num_de", 1 / 3, 3)
+    released("release hi", "अब से 20000 वर्ष बाद...", "अब से दो हजार वर्ष बाद.", "hi", "unified_sym_num_hi", 2 / 10, 10)
+    released("release samsum short turn", "heeey", "He.", "en", "unified_sym_num_samsum_v2", 0.6, 1)
+    released("samsum chat spelling", "im ok, u?", "I'm okay, you?", "en", "unified_sym_num_samsum_v2", 0.0, 4)
+    released("release cvqa short option", "King Gwanggaeto", "King Guangde.", "en", "unified_sym_num_cvqa_v2", 5 / 14, 2)
+    released("cvqa accents and compounds", "Bogotá Hongkong", "bogota hong kong", "en", "unified_sym_num_cvqa_v2", 0.0, 2)
 
     try:
         import pypinyin  # noqa: F401
@@ -256,6 +285,7 @@ def selftest() -> None:
               {"error": 2 / 26, "n": 26.0})
         check("release ja 2", primary_error("二酸化炭素分圧の低下と水素イオン濃度の上昇",
                                             "二酸化炭素分圧の低下と水素イオン濃度の上昇を。", "ja", ja)["error"], 1 / 32)
+        released("release ja digit", "第5脳神経", "第五の神経。", "ja", ja, 1 / 9, 9)
         check("ja source note ignored", primary_error("雨です。（英語記事 Rain today）", "雨です", "ja",
                                                       "unified_sym_num_jasrc")["error"], 0.0)
 
@@ -279,7 +309,7 @@ def main() -> None:
     if args.selftest:
         selftest()
     elif args.lang and args.reference is not None and args.hypothesis is not None:
-        profile = args.profile or (scoring_profile(args.dataset, args.lang) if args.dataset
+        profile = args.profile or (release_profile(args.dataset, args.lang) if args.dataset
                                    else text_norm.DEFAULT_PROFILE)
         print({"profile": profile, **primary_error(args.reference, args.hypothesis, args.lang, profile)})
     else:

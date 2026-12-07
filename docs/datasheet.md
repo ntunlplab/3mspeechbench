@@ -39,7 +39,7 @@ four options, joined by the spoken English cue words "Question", "Option A" … 
 | `global_mmlu` | [`CohereLabs/Global-MMLU`](https://huggingface.co/datasets/CohereLabs/Global-MMLU) | the culturally annotated questions (CS / CA labels), minus those that cannot be read aloud naturally |
 | `cvqa` | [`afaji/cvqa`](https://huggingface.co/datasets/afaji/cvqa) | questions of the covered languages, with their images |
 | `crosssum` | [`csebuetnlp/CrossSum`](https://huggingface.co/datasets/csebuetnlp/CrossSum) | BBC articles per language with same-language reference summaries |
-| `samsum` | [`Samsung/samsum`](https://huggingface.co/datasets/Samsung/samsum) | chats with exactly one female and one male participant |
+| `samsum` | [SAMSum](https://aclanthology.org/D19-5409/) | chats with exactly one female and one male participant |
 
 ## Collection process
 

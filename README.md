@@ -24,6 +24,9 @@ changes, so a model is scored on two things: whether its output is right
 model adapters used in the paper, and a reference implementation of the construction
 pipeline.
 
+> **Project page: [ntunlplab.github.io/3mspeechbench-demo](https://ntunlplab.github.io/3mspeechbench-demo/)**
+> Listen to the same item in ten voices, try the consistency metrics, and browse the leaderboard.
+
 ## Benchmark at a glance
 
 This release (3MSpeechBench-Lite) has 10 designated speakers per language (5 female,
@@ -239,5 +242,12 @@ CC BY-NC-ND 4.0; CVQA: per item) and is released for non-commercial research use
 [dataset card](https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite) has the
 terms.
 
-3MSpeechBench builds on Global MMLU, CVQA, CrossSum and SAMSum, and on Chatterbox
-Multilingual TTS, Qwen3-ASR, Omnilingual ASR and w2v-BERT 2.0. We thank their authors.
+3MSpeechBench builds on
+[Global MMLU](https://huggingface.co/datasets/CohereLabs/Global-MMLU),
+[CVQA](https://huggingface.co/datasets/afaji/cvqa),
+[CrossSum](https://huggingface.co/datasets/csebuetnlp/CrossSum) and
+[SAMSum](https://aclanthology.org/D19-5409/), and on
+[Chatterbox Multilingual TTS](https://huggingface.co/ResembleAI/chatterbox),
+[Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B),
+[Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) and
+[w2v-BERT 2.0](https://huggingface.co/facebook/w2v-bert-2.0). We thank their authors.

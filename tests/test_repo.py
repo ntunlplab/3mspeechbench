@@ -8,16 +8,19 @@ from pathlib import Path
 
 from threem import config, prompts
 from threem.models import MODELS
-from threem.subsets import paper_ids
+from threem.subsets import in_paper, paper_ids
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class ResourceTest(unittest.TestCase):
     def test_paper_subset_sizes(self):
-        for lang in config.DATASET_LANGUAGES["global_mmlu"]:
+        evaluated = lambda dataset: [lang for lang in config.DATASET_LANGUAGES[dataset] if in_paper(lang)]
+        self.assertEqual(len(evaluated("global_mmlu")), 10)
+        for lang in evaluated("global_mmlu"):
             self.assertEqual(len(paper_ids("global_mmlu", lang)), 1000)
-        self.assertEqual(sum(len(paper_ids("crosssum", lang)) for lang in config.DATASET_LANGUAGES["crosssum"]), 2173)
+        self.assertEqual(sum(len(paper_ids("crosssum", lang)) for lang in evaluated("crosssum")), 2173)
+        self.assertFalse(in_paper("zht"))
         self.assertEqual(len(paper_ids("samsum", "en")), 300)
         self.assertIsNone(paper_ids("cvqa", "en"))
 
@@ -34,7 +37,8 @@ class ResourceTest(unittest.TestCase):
 
     def test_prompts(self):
         self.assertIn('MUST be "Answer: $LETTER$"', prompts.mcqa_prompt())
-        self.assertIn("1. Output Language: Chinese_Simplified\n", prompts.crosssum_prompt("zh"))
+        self.assertIn("1. Output Language: Chinese_Simplified\n", prompts.crosssum_prompt("zhs"))
+        self.assertIn("1. Output Language: Chinese_Traditional\n", prompts.crosssum_prompt("zht"))
         prompt = prompts.samsum_prompt("Amanda: I baked cookies.\nJerry: Sure!\nAmanda: See you")
         self.assertIn("The speakers in this conversation are: Amanda and Jerry.\n\nBased on", prompt)
 

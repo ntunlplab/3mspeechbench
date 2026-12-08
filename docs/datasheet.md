@@ -16,14 +16,16 @@ set; it is not intended as training data.
 
 | Subset | Task | Languages | Items | Realisations per item | Recordings | Hours |
 |---|---|---:|---:|---|---:|---:|
-| `global_mmlu` | multiple-choice QA | 10 | 19,690 (1,969 per language) | 10 speakers | 196,887 | 2,020 |
-| `cvqa` | visual multiple-choice QA | 7 | 7,118 | 10 speakers | 71,180 | 383 |
-| `crosssum` | article summarization | 8 | 6,148 | 10 speakers | 61,480 | 3,886 |
+| `global_mmlu` | multiple-choice QA | 11 | 21,658 (1,969 per language; 1,968 in `zht`) | 10 speakers | 216,567 | 2,161 |
+| `cvqa` | visual multiple-choice QA | 8 | 7,641 | 10 speakers | 76,410 | 401 |
+| `crosssum` | article summarization | 9 | 6,616 | 10 speakers | 66,160 | 4,143 |
 | `samsum` | dialogue summarization | 1 (English) | 4,437 dialogues | 25 female–male voice pairs | 110,925 | 1,227 |
-| **Total** | | 10 | 37,393 | | 440,472 | 7,516 |
+| **Total** | | 11 | 40,352 | | 470,062 | 7,932 |
 
-Languages: English, Chinese (Simplified), Korean, Japanese, Hindi, Portuguese, Spanish,
-German, French, Italian (`en zh ko ja hi pt es de fr it`). Each language has 10
+Languages: English, Chinese (Simplified and Traditional), Korean, Japanese, Hindi,
+Portuguese, Spanish, German, French, Italian (`en zhs zht ko ja hi pt es de fr it`).
+Traditional Chinese (`zht`) was added after the paper's evaluation: it has no leaderboard
+scores and is not in the paper subset. Each language has 10
 designated speakers (5 female, 5 male), and the same 10 voices read every task of
 that language. A `speakers` subset holds one row of coarse attributes per speaker.
 
@@ -45,16 +47,18 @@ four options, joined by the spoken English cue words "Question", "Option A" … 
 
 1. **Text preparation.** Rule-based filters remove items without a natural spoken form
    (formulas, code, tables, URLs, contact details).
-2. **Speech synthesis.** Chatterbox Multilingual TTS, cloning each speaker's voice from
-   a short reference recording. Question and options are synthesized separately and
+2. **Speech synthesis.** Chatterbox Multilingual TTS (F5-TTS for Traditional Chinese),
+   cloning each speaker's voice from a short reference recording. Question and options are synthesized separately and
    joined; long texts are split at punctuation and rejoined; each dialogue turn is read
    by the voice assigned to its participant.
 3. **Quality gates.** Every recording is transcribed by two ASR systems (Qwen3-ASR and
-   Omnilingual ASR) and scored with WER (CER for Chinese, Japanese, Korean); speaker
+   Omnilingual ASR; Traditional Chinese: Qwen3-ASR only) and scored with WER (CER for
+   Chinese, Japanese, Korean); speaker
    similarity to the reference voice is measured with w2v-BERT 2.0 speaker embeddings.
    Recordings that fail a check are regenerated.
 
-`construction/` contains a reference implementation of steps 2 and 3. Each row carries
+`construction/` contains a reference implementation of steps 2 and 3 (Chatterbox
+synthesis only). Each row carries
 its `asr_error` and `asv_sim`, so users can filter or stratify by quality.
 
 ## Speakers and consent-related restrictions

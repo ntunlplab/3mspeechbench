@@ -9,6 +9,9 @@ restricts inference and metrics to the evaluated items:
 * ``samsum``: 300 dialogues;
 * ``cvqa``: every released item (no list needed).
 
+Traditional Chinese (``zht``) was added to the release after the paper's evaluation, so
+it is not part of the paper subset of any dataset.
+
 The lists live in ``src/threem/resources/paper_subset.json``.
 """
 from __future__ import annotations
@@ -25,6 +28,15 @@ _RESOURCE = Path(__file__).parent / "resources" / "paper_subset.json"
 def _load() -> dict:
     with _RESOURCE.open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+# Splits released after the paper's evaluation.
+NOT_IN_PAPER = frozenset({"zht"})
+
+
+def in_paper(lang: str) -> bool:
+    """Whether the paper evaluated this split."""
+    return lang not in NOT_IN_PAPER
 
 
 def paper_ids(dataset: str, lang: str) -> Optional[frozenset[str]]:

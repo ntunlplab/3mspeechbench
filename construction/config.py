@@ -38,6 +38,12 @@ LANGUAGES = {
     )
 }
 
+# The pipeline's language code of each released Chinese split. Both scripts are Mandarin: they share
+# the code ``zh`` here and the same scoring profiles. The Traditional Chinese split (``zht``) was
+# synthesised with F5-TTS rather than Chatterbox and transcribed with Qwen3-ASR only; that
+# synthesis is not part of this reference implementation.
+RELEASE_SPLIT_LANGUAGE = {"zhs": "zh", "zht": "zh"}
+
 # Languages scored on characters (CER); every other language is scored on words (WER).
 CER_LANGUAGES = frozenset(iso for iso, lang in LANGUAGES.items() if lang.metric == "cer")
 WER_LANGUAGES = frozenset(LANGUAGES) - CER_LANGUAGES

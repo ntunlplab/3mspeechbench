@@ -18,7 +18,7 @@ from typing import Optional
 
 from .. import config, parsing
 from ..models import display_name
-from ..subsets import paper_ids
+from ..subsets import in_paper, paper_ids
 from . import mcqa, rouge as rouge_mod
 
 MCQA_METRICS = ("accuracy", "consistency")
@@ -139,6 +139,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     results: dict[str, dict] = {}
     for lang in languages:
+        if args.subset == "paper" and not in_paper(lang):
+            print(f"[skip] {dataset} {lang}: not part of the paper's evaluation (use --subset all)", file=sys.stderr)
+            continue
         path = Path(args.output_dir) / dataset / args.model / f"{lang}.jsonl"
         if not path.exists():
             print(f"[skip] {path} not found", file=sys.stderr)

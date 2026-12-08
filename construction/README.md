@@ -11,6 +11,12 @@ comparison with stored scores of released clips, see [Scoring profiles](#scoring
 the GPU stages were checked for syntax and `--help` only. See
 [Differences from the pipeline used for the release](#differences-from-the-pipeline-used-for-the-release).
 
+**Language codes.** The scripts use `zh` for Mandarin. The released dataset has two Chinese
+splits, `zhs` (Simplified) and `zht` (Traditional); both map to `zh` here
+(`config.RELEASE_SPLIT_LANGUAGE`) and are scored with the same profiles. The `zht` audio was
+synthesised with [F5-TTS](https://github.com/SWivid/F5-TTS) instead of Chatterbox and checked
+with Qwen3-ASR only; this directory does not contain that synthesis path.
+
 **Speaker reference recordings are not distributed**, here or anywhere else in this
 project. To run the pipeline you supply your own reference clips, recorded or licensed
 with the speakers' consent for voice cloning.

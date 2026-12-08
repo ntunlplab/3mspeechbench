@@ -1,7 +1,7 @@
 model,dataset,language,metric,value
 Qwen3-Omni 30B,global_mmlu,average,accuracy,77.4181
 Qwen3-Omni 30B,global_mmlu,en,accuracy,86.7527
-Qwen3-Omni 30B,global_mmlu,zh,accuracy,79.3356
+Qwen3-Omni 30B,global_mmlu,zhs,accuracy,79.3356
 Qwen3-Omni 30B,global_mmlu,ko,accuracy,65.9968
 Qwen3-Omni 30B,global_mmlu,ja,accuracy,66.9544
 Qwen3-Omni 30B,global_mmlu,hi,accuracy,71.8975
@@ -12,7 +12,7 @@ Qwen3-Omni 30B,global_mmlu,fr,accuracy,81.4211
 Qwen3-Omni 30B,global_mmlu,it,accuracy,80.9148
 Voxtral Small 24B,global_mmlu,average,accuracy,65.8722
 Voxtral Small 24B,global_mmlu,en,accuracy,80.1089
-Voxtral Small 24B,global_mmlu,zh,accuracy,52.8459
+Voxtral Small 24B,global_mmlu,zhs,accuracy,52.8459
 Voxtral Small 24B,global_mmlu,ko,accuracy,50.7532
 Voxtral Small 24B,global_mmlu,ja,accuracy,50.1671
 Voxtral Small 24B,global_mmlu,hi,accuracy,56.1911
@@ -23,7 +23,7 @@ Voxtral Small 24B,global_mmlu,fr,accuracy,74.8978
 Voxtral Small 24B,global_mmlu,it,accuracy,73.7189
 Voxtral Mini 3B,global_mmlu,average,accuracy,47.5025
 Voxtral Mini 3B,global_mmlu,en,accuracy,58.083
-Voxtral Mini 3B,global_mmlu,zh,accuracy,39.857
+Voxtral Mini 3B,global_mmlu,zhs,accuracy,39.857
 Voxtral Mini 3B,global_mmlu,ko,accuracy,40.2539
 Voxtral Mini 3B,global_mmlu,ja,accuracy,39.1682
 Voxtral Mini 3B,global_mmlu,hi,accuracy,40.2239
@@ -34,7 +34,7 @@ Voxtral Mini 3B,global_mmlu,fr,accuracy,52.1597
 Voxtral Mini 3B,global_mmlu,it,accuracy,50.9822
 Gemma 4 E4B,global_mmlu,average,accuracy,65.9737
 Gemma 4 E4B,global_mmlu,en,accuracy,77.5956
-Gemma 4 E4B,global_mmlu,zh,accuracy,49.5664
+Gemma 4 E4B,global_mmlu,zhs,accuracy,49.5664
 Gemma 4 E4B,global_mmlu,ko,accuracy,55.346
 Gemma 4 E4B,global_mmlu,ja,accuracy,53.8082
 Gemma 4 E4B,global_mmlu,hi,accuracy,65.0512
@@ -45,7 +45,7 @@ Gemma 4 E4B,global_mmlu,fr,accuracy,70.9588
 Gemma 4 E4B,global_mmlu,it,accuracy,72.0935
 Gemma 4 E2B,global_mmlu,average,accuracy,54.0629
 Gemma 4 E2B,global_mmlu,en,accuracy,65.9465
-Gemma 4 E2B,global_mmlu,zh,accuracy,38.4987
+Gemma 4 E2B,global_mmlu,zhs,accuracy,38.4987
 Gemma 4 E2B,global_mmlu,ko,accuracy,43.9835
 Gemma 4 E2B,global_mmlu,ja,accuracy,43.4761
 Gemma 4 E2B,global_mmlu,hi,accuracy,48.2592
@@ -56,7 +56,7 @@ Gemma 4 E2B,global_mmlu,fr,accuracy,59.047
 Gemma 4 E2B,global_mmlu,it,accuracy,61.3634
 Gemma 3n E4B,global_mmlu,average,accuracy,52.0931
 Gemma 3n E4B,global_mmlu,en,accuracy,65.8219
-Gemma 3n E4B,global_mmlu,zh,accuracy,37.9615
+Gemma 3n E4B,global_mmlu,zhs,accuracy,37.9615
 Gemma 3n E4B,global_mmlu,ko,accuracy,38.3655
 Gemma 3n E4B,global_mmlu,ja,accuracy,38.8064
 Gemma 3n E4B,global_mmlu,hi,accuracy,52.5337
@@ -67,7 +67,7 @@ Gemma 3n E4B,global_mmlu,fr,accuracy,55.9151
 Gemma 3n E4B,global_mmlu,it,accuracy,58.4315
 Gemma 3n E2B,global_mmlu,average,accuracy,44.3398
 Gemma 3n E2B,global_mmlu,en,accuracy,56.8331
-Gemma 3n E2B,global_mmlu,zh,accuracy,32.2229
+Gemma 3n E2B,global_mmlu,zhs,accuracy,32.2229
 Gemma 3n E2B,global_mmlu,ko,accuracy,32.5811
 Gemma 3n E2B,global_mmlu,ja,accuracy,34.3098
 Gemma 3n E2B,global_mmlu,hi,accuracy,44.1693
@@ -78,7 +78,7 @@ Gemma 3n E2B,global_mmlu,fr,accuracy,47.3003
 Gemma 3n E2B,global_mmlu,it,accuracy,50.3295
 Kimi-Audio 7B,global_mmlu,average,accuracy,52.5479
 Kimi-Audio 7B,global_mmlu,en,accuracy,68.0583
-Kimi-Audio 7B,global_mmlu,zh,accuracy,56.0299
+Kimi-Audio 7B,global_mmlu,zhs,accuracy,56.0299
 Kimi-Audio 7B,global_mmlu,ko,accuracy,42.0348
 Kimi-Audio 7B,global_mmlu,ja,accuracy,39.7894
 Kimi-Audio 7B,global_mmlu,hi,accuracy,37.5106
@@ -89,7 +89,7 @@ Kimi-Audio 7B,global_mmlu,fr,accuracy,56.2123
 Kimi-Audio 7B,global_mmlu,it,accuracy,57.4324
 Phi-4-MM,global_mmlu,average,accuracy,34.3926
 Phi-4-MM,global_mmlu,en,accuracy,49.8364
-Phi-4-MM,global_mmlu,zh,accuracy,31.9914
+Phi-4-MM,global_mmlu,zhs,accuracy,31.9914
 Phi-4-MM,global_mmlu,ko,accuracy,28.77
 Phi-4-MM,global_mmlu,ja,accuracy,30.9454
 Phi-4-MM,global_mmlu,hi,accuracy,25.4855
@@ -100,7 +100,7 @@ Phi-4-MM,global_mmlu,fr,accuracy,35.2201
 Phi-4-MM,global_mmlu,it,accuracy,34.8869
 Qwen3-Omni 30B,global_mmlu,average,consistency,83.0191
 Qwen3-Omni 30B,global_mmlu,en,consistency,92.3334
-Qwen3-Omni 30B,global_mmlu,zh,consistency,83.5407
+Qwen3-Omni 30B,global_mmlu,zhs,consistency,83.5407
 Qwen3-Omni 30B,global_mmlu,ko,consistency,72.4163
 Qwen3-Omni 30B,global_mmlu,ja,consistency,71.5126
 Qwen3-Omni 30B,global_mmlu,hi,consistency,77.5294
@@ -111,7 +111,7 @@ Qwen3-Omni 30B,global_mmlu,fr,consistency,87.2519
 Qwen3-Omni 30B,global_mmlu,it,consistency,86.7514
 Voxtral Small 24B,global_mmlu,average,consistency,70.0805
 Voxtral Small 24B,global_mmlu,en,consistency,85.5756
-Voxtral Small 24B,global_mmlu,zh,consistency,55.358
+Voxtral Small 24B,global_mmlu,zhs,consistency,55.358
 Voxtral Small 24B,global_mmlu,ko,consistency,53.6829
 Voxtral Small 24B,global_mmlu,ja,consistency,54.8859
 Voxtral Small 24B,global_mmlu,hi,consistency,57.1638
@@ -122,7 +122,7 @@ Voxtral Small 24B,global_mmlu,fr,consistency,78.853
 Voxtral Small 24B,global_mmlu,it,consistency,78.2846
 Voxtral Mini 3B,global_mmlu,average,consistency,54.3831
 Voxtral Mini 3B,global_mmlu,en,consistency,66.1506
-Voxtral Mini 3B,global_mmlu,zh,consistency,45.9884
+Voxtral Mini 3B,global_mmlu,zhs,consistency,45.9884
 Voxtral Mini 3B,global_mmlu,ko,consistency,47.8127
 Voxtral Mini 3B,global_mmlu,ja,consistency,46.5453
 Voxtral Mini 3B,global_mmlu,hi,consistency,46.3803
@@ -133,7 +133,7 @@ Voxtral Mini 3B,global_mmlu,fr,consistency,59.0266
 Voxtral Mini 3B,global_mmlu,it,consistency,57.9313
 Gemma 4 E4B,global_mmlu,average,consistency,70.6003
 Gemma 4 E4B,global_mmlu,en,consistency,82.8181
-Gemma 4 E4B,global_mmlu,zh,consistency,54.1306
+Gemma 4 E4B,global_mmlu,zhs,consistency,54.1306
 Gemma 4 E4B,global_mmlu,ko,consistency,59.3976
 Gemma 4 E4B,global_mmlu,ja,consistency,58.1902
 Gemma 4 E4B,global_mmlu,hi,consistency,70.6946
@@ -144,7 +144,7 @@ Gemma 4 E4B,global_mmlu,fr,consistency,74.4396
 Gemma 4 E4B,global_mmlu,it,consistency,76.8553
 Gemma 4 E2B,global_mmlu,average,consistency,60.9216
 Gemma 4 E2B,global_mmlu,en,consistency,73.4515
-Gemma 4 E2B,global_mmlu,zh,consistency,42.3437
+Gemma 4 E2B,global_mmlu,zhs,consistency,42.3437
 Gemma 4 E2B,global_mmlu,ko,consistency,47.1314
 Gemma 4 E2B,global_mmlu,ja,consistency,49.4635
 Gemma 4 E2B,global_mmlu,hi,consistency,58.698
@@ -155,7 +155,7 @@ Gemma 4 E2B,global_mmlu,fr,consistency,67.232
 Gemma 4 E2B,global_mmlu,it,consistency,68.6034
 Gemma 3n E4B,global_mmlu,average,consistency,56.3409
 Gemma 3n E4B,global_mmlu,en,consistency,70.7829
-Gemma 3n E4B,global_mmlu,zh,consistency,43.9876
+Gemma 3n E4B,global_mmlu,zhs,consistency,43.9876
 Gemma 3n E4B,global_mmlu,ko,consistency,40.9695
 Gemma 3n E4B,global_mmlu,ja,consistency,43.6613
 Gemma 3n E4B,global_mmlu,hi,consistency,57.4802
@@ -166,7 +166,7 @@ Gemma 3n E4B,global_mmlu,fr,consistency,59.4707
 Gemma 3n E4B,global_mmlu,it,consistency,61.9796
 Gemma 3n E2B,global_mmlu,average,consistency,49.4161
 Gemma 3n E2B,global_mmlu,en,consistency,62.4741
-Gemma 3n E2B,global_mmlu,zh,consistency,38.3077
+Gemma 3n E2B,global_mmlu,zhs,consistency,38.3077
 Gemma 3n E2B,global_mmlu,ko,consistency,35.4883
 Gemma 3n E2B,global_mmlu,ja,consistency,38.5851
 Gemma 3n E2B,global_mmlu,hi,consistency,50.2517
@@ -177,7 +177,7 @@ Gemma 3n E2B,global_mmlu,fr,consistency,51.7857
 Gemma 3n E2B,global_mmlu,it,consistency,54.9182
 Kimi-Audio 7B,global_mmlu,average,consistency,63.7874
 Kimi-Audio 7B,global_mmlu,en,consistency,80.2124
-Kimi-Audio 7B,global_mmlu,zh,consistency,68.9497
+Kimi-Audio 7B,global_mmlu,zhs,consistency,68.9497
 Kimi-Audio 7B,global_mmlu,ko,consistency,49.8937
 Kimi-Audio 7B,global_mmlu,ja,consistency,50.6795
 Kimi-Audio 7B,global_mmlu,hi,consistency,56.5906
@@ -188,7 +188,7 @@ Kimi-Audio 7B,global_mmlu,fr,consistency,67.2738
 Kimi-Audio 7B,global_mmlu,it,consistency,66.1047
 Phi-4-MM,global_mmlu,average,consistency,47.3663
 Phi-4-MM,global_mmlu,en,consistency,60.6528
-Phi-4-MM,global_mmlu,zh,consistency,43.6122
+Phi-4-MM,global_mmlu,zhs,consistency,43.6122
 Phi-4-MM,global_mmlu,ko,consistency,39.0189
 Phi-4-MM,global_mmlu,ja,consistency,44.1721
 Phi-4-MM,global_mmlu,hi,consistency,42.1291
@@ -199,7 +199,7 @@ Phi-4-MM,global_mmlu,fr,consistency,52.4597
 Phi-4-MM,global_mmlu,it,consistency,50.9126
 Qwen3-Omni 30B,cvqa,average,accuracy,76.2781
 Qwen3-Omni 30B,cvqa,en,accuracy,74.1728
-Qwen3-Omni 30B,cvqa,zh,accuracy,83.3652
+Qwen3-Omni 30B,cvqa,zhs,accuracy,83.3652
 Qwen3-Omni 30B,cvqa,ko,accuracy,75.8716
 Qwen3-Omni 30B,cvqa,ja,accuracy,64.1519
 Qwen3-Omni 30B,cvqa,hi,accuracy,84.0479
@@ -207,7 +207,7 @@ Qwen3-Omni 30B,cvqa,pt,accuracy,81.1268
 Qwen3-Omni 30B,cvqa,es,accuracy,71.2105
 Gemma 4 E4B,cvqa,average,accuracy,60.9177
 Gemma 4 E4B,cvqa,en,accuracy,59.2022
-Gemma 4 E4B,cvqa,zh,accuracy,55.4685
+Gemma 4 E4B,cvqa,zhs,accuracy,55.4685
 Gemma 4 E4B,cvqa,ko,accuracy,63.2033
 Gemma 4 E4B,cvqa,ja,accuracy,48.7648
 Gemma 4 E4B,cvqa,hi,accuracy,75.0249
@@ -215,7 +215,7 @@ Gemma 4 E4B,cvqa,pt,accuracy,66.7489
 Gemma 4 E4B,cvqa,es,accuracy,58.0113
 Gemma 4 E2B,cvqa,average,accuracy,51.9684
 Gemma 4 E2B,cvqa,en,accuracy,51.5919
-Gemma 4 E2B,cvqa,zh,accuracy,46.1185
+Gemma 4 E2B,cvqa,zhs,accuracy,46.1185
 Gemma 4 E2B,cvqa,ko,accuracy,54.7241
 Gemma 4 E2B,cvqa,ja,accuracy,42.5333
 Gemma 4 E2B,cvqa,hi,accuracy,59.4823
@@ -223,7 +223,7 @@ Gemma 4 E2B,cvqa,pt,accuracy,59.1901
 Gemma 4 E2B,cvqa,es,accuracy,50.1386
 Gemma 3n E4B,cvqa,average,accuracy,60.2232
 Gemma 3n E4B,cvqa,en,accuracy,61.7086
-Gemma 3n E4B,cvqa,zh,accuracy,53.9579
+Gemma 3n E4B,cvqa,zhs,accuracy,53.9579
 Gemma 3n E4B,cvqa,ko,accuracy,55.8621
 Gemma 3n E4B,cvqa,ja,accuracy,48.4714
 Gemma 3n E4B,cvqa,hi,accuracy,75.2239
@@ -231,7 +231,7 @@ Gemma 3n E4B,cvqa,pt,accuracy,66.9014
 Gemma 3n E4B,cvqa,es,accuracy,59.4373
 Gemma 3n E2B,cvqa,average,accuracy,52.976
 Gemma 3n E2B,cvqa,en,accuracy,56.3749
-Gemma 3n E2B,cvqa,zh,accuracy,45.3728
+Gemma 3n E2B,cvqa,zhs,accuracy,45.3728
 Gemma 3n E2B,cvqa,ko,accuracy,46.8092
 Gemma 3n E2B,cvqa,ja,accuracy,41.9625
 Gemma 3n E2B,cvqa,hi,accuracy,68.8745
@@ -239,7 +239,7 @@ Gemma 3n E2B,cvqa,pt,accuracy,58.7676
 Gemma 3n E2B,cvqa,es,accuracy,52.6702
 Phi-4-MM,cvqa,average,accuracy,42.5702
 Phi-4-MM,cvqa,en,accuracy,47.6538
-Phi-4-MM,cvqa,zh,accuracy,44.2256
+Phi-4-MM,cvqa,zhs,accuracy,44.2256
 Phi-4-MM,cvqa,ko,accuracy,39.1724
 Phi-4-MM,cvqa,ja,accuracy,32.3153
 Phi-4-MM,cvqa,hi,accuracy,39.9005
@@ -247,7 +247,7 @@ Phi-4-MM,cvqa,pt,accuracy,53.3099
 Phi-4-MM,cvqa,es,accuracy,41.414
 Qwen3-Omni 30B,cvqa,average,consistency,82.206
 Qwen3-Omni 30B,cvqa,en,consistency,83.5695
-Qwen3-Omni 30B,cvqa,zh,consistency,87.372
+Qwen3-Omni 30B,cvqa,zhs,consistency,87.372
 Qwen3-Omni 30B,cvqa,ko,consistency,78.8238
 Qwen3-Omni 30B,cvqa,ja,consistency,72.0088
 Qwen3-Omni 30B,cvqa,hi,consistency,87.8718
@@ -255,7 +255,7 @@ Qwen3-Omni 30B,cvqa,pt,consistency,85.6103
 Qwen3-Omni 30B,cvqa,es,consistency,80.1862
 Gemma 4 E4B,cvqa,average,consistency,71.4697
 Gemma 4 E4B,cvqa,en,consistency,73.2186
-Gemma 4 E4B,cvqa,zh,consistency,66.9429
+Gemma 4 E4B,cvqa,zhs,consistency,66.9429
 Gemma 4 E4B,cvqa,ko,consistency,68.6935
 Gemma 4 E4B,cvqa,ja,consistency,60.9661
 Gemma 4 E4B,cvqa,hi,consistency,82.0011
@@ -263,7 +263,7 @@ Gemma 4 E4B,cvqa,pt,consistency,77.4958
 Gemma 4 E4B,cvqa,es,consistency,70.9696
 Gemma 4 E2B,cvqa,average,consistency,64.0083
 Gemma 4 E2B,cvqa,en,consistency,67.6626
-Gemma 4 E2B,cvqa,zh,consistency,55.751
+Gemma 4 E2B,cvqa,zhs,consistency,55.751
 Gemma 4 E2B,cvqa,ko,consistency,60.8199
 Gemma 4 E2B,cvqa,ja,consistency,54.5293
 Gemma 4 E2B,cvqa,hi,consistency,70.5804
@@ -271,7 +271,7 @@ Gemma 4 E2B,cvqa,pt,consistency,73.3959
 Gemma 4 E2B,cvqa,es,consistency,65.3188
 Gemma 3n E4B,cvqa,average,consistency,69.9213
 Gemma 3n E4B,cvqa,en,consistency,73.9029
-Gemma 3n E4B,cvqa,zh,consistency,62.3794
+Gemma 3n E4B,cvqa,zhs,consistency,62.3794
 Gemma 3n E4B,cvqa,ko,consistency,58.5287
 Gemma 3n E4B,cvqa,ja,consistency,63.114
 Gemma 3n E4B,cvqa,hi,consistency,80.984
@@ -279,7 +279,7 @@ Gemma 3n E4B,cvqa,pt,consistency,79.2645
 Gemma 3n E4B,cvqa,es,consistency,71.2758
 Gemma 3n E2B,cvqa,average,consistency,62.8382
 Gemma 3n E2B,cvqa,en,consistency,69.1855
-Gemma 3n E2B,cvqa,zh,consistency,55.9167
+Gemma 3n E2B,cvqa,zhs,consistency,55.9167
 Gemma 3n E2B,cvqa,ko,consistency,53.7625
 Gemma 3n E2B,cvqa,ja,consistency,54.6958
 Gemma 3n E2B,cvqa,hi,consistency,74.7651
@@ -287,7 +287,7 @@ Gemma 3n E2B,cvqa,pt,consistency,68.4742
 Gemma 3n E2B,cvqa,es,consistency,63.068
 Phi-4-MM,cvqa,average,consistency,66.1677
 Phi-4-MM,cvqa,en,consistency,75.658
-Phi-4-MM,cvqa,zh,consistency,66.2163
+Phi-4-MM,cvqa,zhs,consistency,66.2163
 Phi-4-MM,cvqa,ko,consistency,56.7663
 Phi-4-MM,cvqa,ja,consistency,63.4483
 Phi-4-MM,cvqa,hi,consistency,64.5329
@@ -295,7 +295,7 @@ Phi-4-MM,cvqa,pt,consistency,68.3568
 Phi-4-MM,cvqa,es,consistency,68.1957
 Qwen3-Omni 30B,crosssum,average,bertscore,88.4068
 Qwen3-Omni 30B,crosssum,en,bertscore,88.0406
-Qwen3-Omni 30B,crosssum,zh,bertscore,88.804
+Qwen3-Omni 30B,crosssum,zhs,bertscore,88.804
 Qwen3-Omni 30B,crosssum,ko,bertscore,88.5763
 Qwen3-Omni 30B,crosssum,ja,bertscore,88.4663
 Qwen3-Omni 30B,crosssum,hi,bertscore,88.3812
@@ -304,7 +304,7 @@ Qwen3-Omni 30B,crosssum,es,bertscore,88.2059
 Qwen3-Omni 30B,crosssum,fr,bertscore,88.5641
 Voxtral Small 24B,crosssum,average,bertscore,89.4017
 Voxtral Small 24B,crosssum,en,bertscore,89.1571
-Voxtral Small 24B,crosssum,zh,bertscore,89.6666
+Voxtral Small 24B,crosssum,zhs,bertscore,89.6666
 Voxtral Small 24B,crosssum,ko,bertscore,89.7655
 Voxtral Small 24B,crosssum,ja,bertscore,89.4448
 Voxtral Small 24B,crosssum,hi,bertscore,89.345
@@ -313,7 +313,7 @@ Voxtral Small 24B,crosssum,es,bertscore,89.2154
 Voxtral Small 24B,crosssum,fr,bertscore,89.4951
 Voxtral Mini 3B,crosssum,average,bertscore,88.7225
 Voxtral Mini 3B,crosssum,en,bertscore,88.8521
-Voxtral Mini 3B,crosssum,zh,bertscore,88.9621
+Voxtral Mini 3B,crosssum,zhs,bertscore,88.9621
 Voxtral Mini 3B,crosssum,ko,bertscore,88.3756
 Voxtral Mini 3B,crosssum,ja,bertscore,88.3559
 Voxtral Mini 3B,crosssum,hi,bertscore,88.3198
@@ -322,7 +322,7 @@ Voxtral Mini 3B,crosssum,es,bertscore,88.9834
 Voxtral Mini 3B,crosssum,fr,bertscore,89.0296
 Gemma 4 E4B,crosssum,average,bertscore,88.5627
 Gemma 4 E4B,crosssum,en,bertscore,88.2478
-Gemma 4 E4B,crosssum,zh,bertscore,88.8202
+Gemma 4 E4B,crosssum,zhs,bertscore,88.8202
 Gemma 4 E4B,crosssum,ko,bertscore,88.8475
 Gemma 4 E4B,crosssum,ja,bertscore,88.4372
 Gemma 4 E4B,crosssum,hi,bertscore,88.5439
@@ -331,7 +331,7 @@ Gemma 4 E4B,crosssum,es,bertscore,88.4496
 Gemma 4 E4B,crosssum,fr,bertscore,88.6953
 Gemma 4 E2B,crosssum,average,bertscore,88.1538
 Gemma 4 E2B,crosssum,en,bertscore,88.1707
-Gemma 4 E2B,crosssum,zh,bertscore,87.7131
+Gemma 4 E2B,crosssum,zhs,bertscore,87.7131
 Gemma 4 E2B,crosssum,ko,bertscore,88.0881
 Gemma 4 E2B,crosssum,ja,bertscore,87.6644
 Gemma 4 E2B,crosssum,hi,bertscore,88.1531
@@ -340,7 +340,7 @@ Gemma 4 E2B,crosssum,es,bertscore,88.4705
 Gemma 4 E2B,crosssum,fr,bertscore,88.5187
 Gemma 3n E4B,crosssum,average,bertscore,88.0396
 Gemma 3n E4B,crosssum,en,bertscore,87.6949
-Gemma 3n E4B,crosssum,zh,bertscore,88.2899
+Gemma 3n E4B,crosssum,zhs,bertscore,88.2899
 Gemma 3n E4B,crosssum,ko,bertscore,88.1771
 Gemma 3n E4B,crosssum,ja,bertscore,88.1495
 Gemma 3n E4B,crosssum,hi,bertscore,87.9942
@@ -349,7 +349,7 @@ Gemma 3n E4B,crosssum,es,bertscore,87.8553
 Gemma 3n E4B,crosssum,fr,bertscore,88.2552
 Gemma 3n E2B,crosssum,average,bertscore,87.8236
 Gemma 3n E2B,crosssum,en,bertscore,87.6029
-Gemma 3n E2B,crosssum,zh,bertscore,87.7837
+Gemma 3n E2B,crosssum,zhs,bertscore,87.7837
 Gemma 3n E2B,crosssum,ko,bertscore,87.8534
 Gemma 3n E2B,crosssum,ja,bertscore,87.7554
 Gemma 3n E2B,crosssum,hi,bertscore,87.9334
@@ -358,7 +358,7 @@ Gemma 3n E2B,crosssum,es,bertscore,87.7319
 Gemma 3n E2B,crosssum,fr,bertscore,88.1787
 Kimi-Audio 7B,crosssum,average,bertscore,88.2093
 Kimi-Audio 7B,crosssum,en,bertscore,89.162
-Kimi-Audio 7B,crosssum,zh,bertscore,89.0444
+Kimi-Audio 7B,crosssum,zhs,bertscore,89.0444
 Kimi-Audio 7B,crosssum,ko,bertscore,86.5273
 Kimi-Audio 7B,crosssum,ja,bertscore,86.791
 Kimi-Audio 7B,crosssum,hi,bertscore,87.1878
@@ -367,7 +367,7 @@ Kimi-Audio 7B,crosssum,es,bertscore,88.8318
 Kimi-Audio 7B,crosssum,fr,bertscore,89.0857
 Phi-4-MM,crosssum,average,bertscore,87.4314
 Phi-4-MM,crosssum,en,bertscore,88.6418
-Phi-4-MM,crosssum,zh,bertscore,88.9243
+Phi-4-MM,crosssum,zhs,bertscore,88.9243
 Phi-4-MM,crosssum,ko,bertscore,84.9903
 Phi-4-MM,crosssum,ja,bertscore,88.0496
 Phi-4-MM,crosssum,hi,bertscore,82.9328
@@ -376,7 +376,7 @@ Phi-4-MM,crosssum,es,bertscore,88.4568
 Phi-4-MM,crosssum,fr,bertscore,88.8851
 Qwen3-Omni 30B,crosssum,average,consistency,40.3609
 Qwen3-Omni 30B,crosssum,en,consistency,39.9402
-Qwen3-Omni 30B,crosssum,zh,consistency,45.6821
+Qwen3-Omni 30B,crosssum,zhs,consistency,45.6821
 Qwen3-Omni 30B,crosssum,ko,consistency,37.5654
 Qwen3-Omni 30B,crosssum,ja,consistency,37.8568
 Qwen3-Omni 30B,crosssum,hi,consistency,43.0527
@@ -385,7 +385,7 @@ Qwen3-Omni 30B,crosssum,es,consistency,40.4955
 Qwen3-Omni 30B,crosssum,fr,consistency,40.3757
 Voxtral Small 24B,crosssum,average,consistency,48.6401
 Voxtral Small 24B,crosssum,en,consistency,53.8694
-Voxtral Small 24B,crosssum,zh,consistency,46.5583
+Voxtral Small 24B,crosssum,zhs,consistency,46.5583
 Voxtral Small 24B,crosssum,ko,consistency,43.8359
 Voxtral Small 24B,crosssum,ja,consistency,44.5602
 Voxtral Small 24B,crosssum,hi,consistency,47.1831
@@ -394,7 +394,7 @@ Voxtral Small 24B,crosssum,es,consistency,52.8167
 Voxtral Small 24B,crosssum,fr,consistency,50.7984
 Voxtral Mini 3B,crosssum,average,consistency,40.6712
 Voxtral Mini 3B,crosssum,en,consistency,44.3588
-Voxtral Mini 3B,crosssum,zh,consistency,36.4298
+Voxtral Mini 3B,crosssum,zhs,consistency,36.4298
 Voxtral Mini 3B,crosssum,ko,consistency,34.6762
 Voxtral Mini 3B,crosssum,ja,consistency,35.5104
 Voxtral Mini 3B,crosssum,hi,consistency,42.1974
@@ -403,7 +403,7 @@ Voxtral Mini 3B,crosssum,es,consistency,44.2484
 Voxtral Mini 3B,crosssum,fr,consistency,45.8674
 Gemma 4 E4B,crosssum,average,consistency,39.4465
 Gemma 4 E4B,crosssum,en,consistency,40.1874
-Gemma 4 E4B,crosssum,zh,consistency,36.4323
+Gemma 4 E4B,crosssum,zhs,consistency,36.4323
 Gemma 4 E4B,crosssum,ko,consistency,39.9117
 Gemma 4 E4B,crosssum,ja,consistency,35.8991
 Gemma 4 E4B,crosssum,hi,consistency,45.4084
@@ -412,7 +412,7 @@ Gemma 4 E4B,crosssum,es,consistency,39.9694
 Gemma 4 E4B,crosssum,fr,consistency,39.8243
 Gemma 4 E2B,crosssum,average,consistency,33.2969
 Gemma 4 E2B,crosssum,en,consistency,35.63
-Gemma 4 E2B,crosssum,zh,consistency,24.5805
+Gemma 4 E2B,crosssum,zhs,consistency,24.5805
 Gemma 4 E2B,crosssum,ko,consistency,31.4299
 Gemma 4 E2B,crosssum,ja,consistency,29.8417
 Gemma 4 E2B,crosssum,hi,consistency,39.4345
@@ -421,7 +421,7 @@ Gemma 4 E2B,crosssum,es,consistency,37.3521
 Gemma 4 E2B,crosssum,fr,consistency,34.327
 Gemma 3n E4B,crosssum,average,consistency,34.8935
 Gemma 3n E4B,crosssum,en,consistency,41.4445
-Gemma 3n E4B,crosssum,zh,consistency,29.0788
+Gemma 3n E4B,crosssum,zhs,consistency,29.0788
 Gemma 3n E4B,crosssum,ko,consistency,28.5285
 Gemma 3n E4B,crosssum,ja,consistency,31.2077
 Gemma 3n E4B,crosssum,hi,consistency,44.372
@@ -430,7 +430,7 @@ Gemma 3n E4B,crosssum,es,consistency,35.303
 Gemma 3n E4B,crosssum,fr,consistency,35.2957
 Gemma 3n E2B,crosssum,average,consistency,31.8839
 Gemma 3n E2B,crosssum,en,consistency,39.5253
-Gemma 3n E2B,crosssum,zh,consistency,22.9308
+Gemma 3n E2B,crosssum,zhs,consistency,22.9308
 Gemma 3n E2B,crosssum,ko,consistency,25.3765
 Gemma 3n E2B,crosssum,ja,consistency,26.6698
 Gemma 3n E2B,crosssum,hi,consistency,41.7321
@@ -439,7 +439,7 @@ Gemma 3n E2B,crosssum,es,consistency,33.4714
 Gemma 3n E2B,crosssum,fr,consistency,33.3564
 Kimi-Audio 7B,crosssum,average,consistency,39.2651
 Kimi-Audio 7B,crosssum,en,consistency,46.3989
-Kimi-Audio 7B,crosssum,zh,consistency,45.9656
+Kimi-Audio 7B,crosssum,zhs,consistency,45.9656
 Kimi-Audio 7B,crosssum,ko,consistency,32.9037
 Kimi-Audio 7B,crosssum,ja,consistency,33.1452
 Kimi-Audio 7B,crosssum,hi,consistency,30.6418
@@ -448,7 +448,7 @@ Kimi-Audio 7B,crosssum,es,consistency,44.1457
 Kimi-Audio 7B,crosssum,fr,consistency,40.7877
 Phi-4-MM,crosssum,average,consistency,33.0154
 Phi-4-MM,crosssum,en,consistency,39.5102
-Phi-4-MM,crosssum,zh,consistency,42.1867
+Phi-4-MM,crosssum,zhs,consistency,42.1867
 Phi-4-MM,crosssum,ko,consistency,23.0279
 Phi-4-MM,crosssum,ja,consistency,33.9367
 Phi-4-MM,crosssum,hi,consistency,11.0995
@@ -457,7 +457,7 @@ Phi-4-MM,crosssum,es,consistency,36.4342
 Phi-4-MM,crosssum,fr,consistency,42.0171
 Qwen3-Omni 30B,crosssum,average,rouge1,29.278
 Qwen3-Omni 30B,crosssum,en,rouge1,22.9546
-Qwen3-Omni 30B,crosssum,zh,rouge1,30.947
+Qwen3-Omni 30B,crosssum,zhs,rouge1,30.947
 Qwen3-Omni 30B,crosssum,ko,rouge1,36.4588
 Qwen3-Omni 30B,crosssum,ja,rouge1,42.3125
 Qwen3-Omni 30B,crosssum,hi,rouge1,26.1524
@@ -466,7 +466,7 @@ Qwen3-Omni 30B,crosssum,es,rouge1,26.4057
 Qwen3-Omni 30B,crosssum,fr,rouge1,27.4213
 Voxtral Small 24B,crosssum,average,rouge1,33.2407
 Voxtral Small 24B,crosssum,en,rouge1,27.6156
-Voxtral Small 24B,crosssum,zh,rouge1,35.4347
+Voxtral Small 24B,crosssum,zhs,rouge1,35.4347
 Voxtral Small 24B,crosssum,ko,rouge1,41.9631
 Voxtral Small 24B,crosssum,ja,rouge1,44.0208
 Voxtral Small 24B,crosssum,hi,rouge1,29.358
@@ -475,7 +475,7 @@ Voxtral Small 24B,crosssum,es,rouge1,31.057
 Voxtral Small 24B,crosssum,fr,rouge1,31.8806
 Voxtral Mini 3B,crosssum,average,rouge1,30.4707
 Voxtral Mini 3B,crosssum,en,rouge1,25.971
-Voxtral Mini 3B,crosssum,zh,rouge1,31.4071
+Voxtral Mini 3B,crosssum,zhs,rouge1,31.4071
 Voxtral Mini 3B,crosssum,ko,rouge1,35.5778
 Voxtral Mini 3B,crosssum,ja,rouge1,41.0535
 Voxtral Mini 3B,crosssum,hi,rouge1,25.7319
@@ -484,7 +484,7 @@ Voxtral Mini 3B,crosssum,es,rouge1,30.3214
 Voxtral Mini 3B,crosssum,fr,rouge1,29.5334
 Gemma 4 E4B,crosssum,average,rouge1,29.4969
 Gemma 4 E4B,crosssum,en,rouge1,22.8692
-Gemma 4 E4B,crosssum,zh,rouge1,30.4661
+Gemma 4 E4B,crosssum,zhs,rouge1,30.4661
 Gemma 4 E4B,crosssum,ko,rouge1,37.7736
 Gemma 4 E4B,crosssum,ja,rouge1,41.2413
 Gemma 4 E4B,crosssum,hi,rouge1,27.0115
@@ -493,7 +493,7 @@ Gemma 4 E4B,crosssum,es,rouge1,27.0966
 Gemma 4 E4B,crosssum,fr,rouge1,27.8706
 Gemma 4 E2B,crosssum,average,rouge1,27.0911
 Gemma 4 E2B,crosssum,en,rouge1,21.6309
-Gemma 4 E2B,crosssum,zh,rouge1,22.7002
+Gemma 4 E2B,crosssum,zhs,rouge1,22.7002
 Gemma 4 E2B,crosssum,ko,rouge1,34.2734
 Gemma 4 E2B,crosssum,ja,rouge1,38.5572
 Gemma 4 E2B,crosssum,hi,rouge1,25.2102
@@ -502,7 +502,7 @@ Gemma 4 E2B,crosssum,es,rouge1,26.846
 Gemma 4 E2B,crosssum,fr,rouge1,26.4787
 Gemma 3n E4B,crosssum,average,rouge1,26.8435
 Gemma 3n E4B,crosssum,en,rouge1,20.9433
-Gemma 3n E4B,crosssum,zh,rouge1,26.6973
+Gemma 3n E4B,crosssum,zhs,rouge1,26.6973
 Gemma 3n E4B,crosssum,ko,rouge1,33.5098
 Gemma 3n E4B,crosssum,ja,rouge1,40.0189
 Gemma 3n E4B,crosssum,hi,rouge1,24.8027
@@ -511,7 +511,7 @@ Gemma 3n E4B,crosssum,es,rouge1,23.8578
 Gemma 3n E4B,crosssum,fr,rouge1,25.267
 Gemma 3n E2B,crosssum,average,rouge1,25.7011
 Gemma 3n E2B,crosssum,en,rouge1,20.4816
-Gemma 3n E2B,crosssum,zh,rouge1,23.3099
+Gemma 3n E2B,crosssum,zhs,rouge1,23.3099
 Gemma 3n E2B,crosssum,ko,rouge1,32.4124
 Gemma 3n E2B,crosssum,ja,rouge1,38.0879
 Gemma 3n E2B,crosssum,hi,rouge1,24.6189
@@ -520,7 +520,7 @@ Gemma 3n E2B,crosssum,es,rouge1,23.2163
 Gemma 3n E2B,crosssum,fr,rouge1,24.7429
 Kimi-Audio 7B,crosssum,average,rouge1,25.2624
 Kimi-Audio 7B,crosssum,en,rouge1,27.8578
-Kimi-Audio 7B,crosssum,zh,rouge1,31.6547
+Kimi-Audio 7B,crosssum,zhs,rouge1,31.6547
 Kimi-Audio 7B,crosssum,ko,rouge1,15.2419
 Kimi-Audio 7B,crosssum,ja,rouge1,21.9179
 Kimi-Audio 7B,crosssum,hi,rouge1,20.1732
@@ -529,7 +529,7 @@ Kimi-Audio 7B,crosssum,es,rouge1,28.2647
 Kimi-Audio 7B,crosssum,fr,rouge1,28.2695
 Phi-4-MM,crosssum,average,rouge1,23.302
 Phi-4-MM,crosssum,en,rouge1,23.5711
-Phi-4-MM,crosssum,zh,rouge1,31.5342
+Phi-4-MM,crosssum,zhs,rouge1,31.5342
 Phi-4-MM,crosssum,ko,rouge1,3.8593
 Phi-4-MM,crosssum,ja,rouge1,39.8309
 Phi-4-MM,crosssum,hi,rouge1,3.7879
@@ -538,7 +538,7 @@ Phi-4-MM,crosssum,es,rouge1,26.9415
 Phi-4-MM,crosssum,fr,rouge1,27.8344
 Qwen3-Omni 30B,crosssum,average,rouge2,10.7565
 Qwen3-Omni 30B,crosssum,en,rouge2,5.788
-Qwen3-Omni 30B,crosssum,zh,rouge2,15.6682
+Qwen3-Omni 30B,crosssum,zhs,rouge2,15.6682
 Qwen3-Omni 30B,crosssum,ko,rouge2,16.6243
 Qwen3-Omni 30B,crosssum,ja,rouge2,20.641
 Qwen3-Omni 30B,crosssum,hi,rouge2,7.0366
@@ -547,7 +547,7 @@ Qwen3-Omni 30B,crosssum,es,rouge2,7.0205
 Qwen3-Omni 30B,crosssum,fr,rouge2,8.827
 Voxtral Small 24B,crosssum,average,rouge2,13.6676
 Voxtral Small 24B,crosssum,en,rouge2,8.0539
-Voxtral Small 24B,crosssum,zh,rouge2,19.193
+Voxtral Small 24B,crosssum,zhs,rouge2,19.193
 Voxtral Small 24B,crosssum,ko,rouge2,20.4507
 Voxtral Small 24B,crosssum,ja,rouge2,23.743
 Voxtral Small 24B,crosssum,hi,rouge2,9.244
@@ -556,7 +556,7 @@ Voxtral Small 24B,crosssum,es,rouge2,9.9441
 Voxtral Small 24B,crosssum,fr,rouge2,12.3764
 Voxtral Mini 3B,crosssum,average,rouge2,10.9206
 Voxtral Mini 3B,crosssum,en,rouge2,6.6117
-Voxtral Mini 3B,crosssum,zh,rouge2,15.2912
+Voxtral Mini 3B,crosssum,zhs,rouge2,15.2912
 Voxtral Mini 3B,crosssum,ko,rouge2,15.221
 Voxtral Mini 3B,crosssum,ja,rouge2,18.8076
 Voxtral Mini 3B,crosssum,hi,rouge2,6.4015
@@ -565,7 +565,7 @@ Voxtral Mini 3B,crosssum,es,rouge2,8.8727
 Voxtral Mini 3B,crosssum,fr,rouge2,10.6573
 Gemma 4 E4B,crosssum,average,rouge2,10.2743
 Gemma 4 E4B,crosssum,en,rouge2,4.6073
-Gemma 4 E4B,crosssum,zh,rouge2,14.7511
+Gemma 4 E4B,crosssum,zhs,rouge2,14.7511
 Gemma 4 E4B,crosssum,ko,rouge2,16.8427
 Gemma 4 E4B,crosssum,ja,rouge2,19.1126
 Gemma 4 E4B,crosssum,hi,rouge2,7.0856
@@ -574,7 +574,7 @@ Gemma 4 E4B,crosssum,es,rouge2,6.8027
 Gemma 4 E4B,crosssum,fr,rouge2,8.6479
 Gemma 4 E2B,crosssum,average,rouge2,8.5079
 Gemma 4 E2B,crosssum,en,rouge2,3.792
-Gemma 4 E2B,crosssum,zh,rouge2,9.122
+Gemma 4 E2B,crosssum,zhs,rouge2,9.122
 Gemma 4 E2B,crosssum,ko,rouge2,13.9229
 Gemma 4 E2B,crosssum,ja,rouge2,16.772
 Gemma 4 E2B,crosssum,hi,rouge2,6.1065
@@ -583,7 +583,7 @@ Gemma 4 E2B,crosssum,es,rouge2,6.7648
 Gemma 4 E2B,crosssum,fr,rouge2,7.9438
 Gemma 3n E4B,crosssum,average,rouge2,9.1978
 Gemma 3n E4B,crosssum,en,rouge2,4.3943
-Gemma 3n E4B,crosssum,zh,rouge2,12.0995
+Gemma 3n E4B,crosssum,zhs,rouge2,12.0995
 Gemma 3n E4B,crosssum,ko,rouge2,13.7299
 Gemma 3n E4B,crosssum,ja,rouge2,18.4004
 Gemma 3n E4B,crosssum,hi,rouge2,6.7596
@@ -592,7 +592,7 @@ Gemma 3n E4B,crosssum,es,rouge2,6.2348
 Gemma 3n E4B,crosssum,fr,rouge2,7.803
 Gemma 3n E2B,crosssum,average,rouge2,8.3818
 Gemma 3n E2B,crosssum,en,rouge2,3.937
-Gemma 3n E2B,crosssum,zh,rouge2,10.0175
+Gemma 3n E2B,crosssum,zhs,rouge2,10.0175
 Gemma 3n E2B,crosssum,ko,rouge2,12.4935
 Gemma 3n E2B,crosssum,ja,rouge2,16.5588
 Gemma 3n E2B,crosssum,hi,rouge2,6.6434
@@ -601,7 +601,7 @@ Gemma 3n E2B,crosssum,es,rouge2,5.9723
 Gemma 3n E2B,crosssum,fr,rouge2,7.6411
 Kimi-Audio 7B,crosssum,average,rouge2,9.1375
 Kimi-Audio 7B,crosssum,en,rouge2,9.3113
-Kimi-Audio 7B,crosssum,zh,rouge2,16.9819
+Kimi-Audio 7B,crosssum,zhs,rouge2,16.9819
 Kimi-Audio 7B,crosssum,ko,rouge2,6.1719
 Kimi-Audio 7B,crosssum,ja,rouge2,9.2257
 Kimi-Audio 7B,crosssum,hi,rouge2,4.5165
@@ -610,7 +610,7 @@ Kimi-Audio 7B,crosssum,es,rouge2,8.5076
 Kimi-Audio 7B,crosssum,fr,rouge2,9.7956
 Phi-4-MM,crosssum,average,rouge2,8.0614
 Phi-4-MM,crosssum,en,rouge2,4.8957
-Phi-4-MM,crosssum,zh,rouge2,16.2316
+Phi-4-MM,crosssum,zhs,rouge2,16.2316
 Phi-4-MM,crosssum,ko,rouge2,1.0426
 Phi-4-MM,crosssum,ja,rouge2,18.5458
 Phi-4-MM,crosssum,hi,rouge2,0.2773
@@ -619,7 +619,7 @@ Phi-4-MM,crosssum,es,rouge2,6.8531
 Phi-4-MM,crosssum,fr,rouge2,8.9783
 Qwen3-Omni 30B,crosssum,average,rougeL,19.663
 Qwen3-Omni 30B,crosssum,en,rougeL,15.8235
-Qwen3-Omni 30B,crosssum,zh,rougeL,21.8449
+Qwen3-Omni 30B,crosssum,zhs,rougeL,21.8449
 Qwen3-Omni 30B,crosssum,ko,rougeL,23.5115
 Qwen3-Omni 30B,crosssum,ja,rougeL,27.0438
 Qwen3-Omni 30B,crosssum,hi,rougeL,18.7057
@@ -628,7 +628,7 @@ Qwen3-Omni 30B,crosssum,es,rougeL,17.4399
 Qwen3-Omni 30B,crosssum,fr,rougeL,18.1606
 Voxtral Small 24B,crosssum,average,rougeL,24.6339
 Voxtral Small 24B,crosssum,en,rougeL,20.2143
-Voxtral Small 24B,crosssum,zh,rougeL,27.5939
+Voxtral Small 24B,crosssum,zhs,rougeL,27.5939
 Voxtral Small 24B,crosssum,ko,rougeL,30.8919
 Voxtral Small 24B,crosssum,ja,rougeL,31.8709
 Voxtral Small 24B,crosssum,hi,rougeL,22.8992
@@ -637,7 +637,7 @@ Voxtral Small 24B,crosssum,es,rougeL,22.0947
 Voxtral Small 24B,crosssum,fr,rougeL,23.3929
 Voxtral Mini 3B,crosssum,average,rougeL,21.4882
 Voxtral Mini 3B,crosssum,en,rougeL,18.7273
-Voxtral Mini 3B,crosssum,zh,rougeL,23.2703
+Voxtral Mini 3B,crosssum,zhs,rougeL,23.2703
 Voxtral Mini 3B,crosssum,ko,rougeL,23.9143
 Voxtral Mini 3B,crosssum,ja,rougeL,26.6467
 Voxtral Mini 3B,crosssum,hi,rougeL,19.0873
@@ -646,7 +646,7 @@ Voxtral Mini 3B,crosssum,es,rougeL,21.3309
 Voxtral Mini 3B,crosssum,fr,rougeL,21.1706
 Gemma 4 E4B,crosssum,average,rougeL,20.1283
 Gemma 4 E4B,crosssum,en,rougeL,15.6147
-Gemma 4 E4B,crosssum,zh,rougeL,22.0075
+Gemma 4 E4B,crosssum,zhs,rougeL,22.0075
 Gemma 4 E4B,crosssum,ko,rougeL,25.435
 Gemma 4 E4B,crosssum,ja,rougeL,26.2726
 Gemma 4 E4B,crosssum,hi,rougeL,19.3606
@@ -655,7 +655,7 @@ Gemma 4 E4B,crosssum,es,rougeL,18.2735
 Gemma 4 E4B,crosssum,fr,rougeL,18.9739
 Gemma 4 E2B,crosssum,average,rougeL,18.2061
 Gemma 4 E2B,crosssum,en,rougeL,14.8698
-Gemma 4 E2B,crosssum,zh,rougeL,16.2104
+Gemma 4 E2B,crosssum,zhs,rougeL,16.2104
 Gemma 4 E2B,crosssum,ko,rougeL,21.9315
 Gemma 4 E2B,crosssum,ja,rougeL,23.612
 Gemma 4 E2B,crosssum,hi,rougeL,17.7518
@@ -664,7 +664,7 @@ Gemma 4 E2B,crosssum,es,rougeL,18.2998
 Gemma 4 E2B,crosssum,fr,rougeL,18.063
 Gemma 3n E4B,crosssum,average,rougeL,17.9732
 Gemma 3n E4B,crosssum,en,rougeL,14.3291
-Gemma 3n E4B,crosssum,zh,rougeL,18.7556
+Gemma 3n E4B,crosssum,zhs,rougeL,18.7556
 Gemma 3n E4B,crosssum,ko,rougeL,21.6462
 Gemma 3n E4B,crosssum,ja,rougeL,25.0235
 Gemma 3n E4B,crosssum,hi,rougeL,17.551
@@ -673,7 +673,7 @@ Gemma 3n E4B,crosssum,es,rougeL,15.955
 Gemma 3n E4B,crosssum,fr,rougeL,17.0543
 Gemma 3n E2B,crosssum,average,rougeL,17.1899
 Gemma 3n E2B,crosssum,en,rougeL,13.9642
-Gemma 3n E2B,crosssum,zh,rougeL,16.3199
+Gemma 3n E2B,crosssum,zhs,rougeL,16.3199
 Gemma 3n E2B,crosssum,ko,rougeL,20.7251
 Gemma 3n E2B,crosssum,ja,rougeL,23.5677
 Gemma 3n E2B,crosssum,hi,rougeL,17.5837
@@ -682,7 +682,7 @@ Gemma 3n E2B,crosssum,es,rougeL,15.5994
 Gemma 3n E2B,crosssum,fr,rougeL,16.7627
 Kimi-Audio 7B,crosssum,average,rougeL,18.4652
 Kimi-Audio 7B,crosssum,en,rougeL,20.6399
-Kimi-Audio 7B,crosssum,zh,rougeL,23.3121
+Kimi-Audio 7B,crosssum,zhs,rougeL,23.3121
 Kimi-Audio 7B,crosssum,ko,rougeL,10.9597
 Kimi-Audio 7B,crosssum,ja,rougeL,15.3192
 Kimi-Audio 7B,crosssum,hi,rougeL,15.3439
@@ -691,7 +691,7 @@ Kimi-Audio 7B,crosssum,es,rougeL,20.2999
 Kimi-Audio 7B,crosssum,fr,rougeL,20.7331
 Phi-4-MM,crosssum,average,rougeL,16.5697
 Phi-4-MM,crosssum,en,rougeL,16.9398
-Phi-4-MM,crosssum,zh,rougeL,23.7202
+Phi-4-MM,crosssum,zhs,rougeL,23.7202
 Phi-4-MM,crosssum,ko,rougeL,2.687
 Phi-4-MM,crosssum,ja,rougeL,26.1745
 Phi-4-MM,crosssum,hi,rougeL,3.0608

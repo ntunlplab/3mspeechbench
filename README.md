@@ -16,7 +16,7 @@
 ## TL;DR
 
 3MSpeechBench is a multilingual, multi-speaker, multi-task spoken benchmark for audio
-and multimodal LLMs. Four text benchmarks are rendered as speech in 10 languages, and
+and multimodal LLMs. Four text benchmarks are rendered as speech in 11 languages, and
 every item is read by several cloned voices. The content is fixed and only the voice
 changes, so a model is scored on two things: whether its output is right
 (**performance**) and whether it gives the same output to every speaker
@@ -30,19 +30,21 @@ pipeline.
 ## Benchmark at a glance
 
 This release (3MSpeechBench-Lite) has 10 designated speakers per language (5 female,
-5 male). Hours are measured on the released audio.
+5 male). Hours are measured on the released audio. Chinese has two splits, Simplified
+(`zhs`) and Traditional (`zht`); Traditional Chinese was added after the paper's
+evaluation, so the leaderboard below and `--subset paper` do not cover it.
 
 | Task | Source | Languages | Items | Speech |
 |---|---|---:|---:|---:|
-| Spoken Global MMLU (multiple-choice QA) | Global MMLU | 10 | 19,690 | 2,020 h |
-| Spoken CVQA (visual multiple-choice QA) | CVQA | 7 | 7,118 | 383 h |
-| Spoken CrossSum (article summarization) | CrossSum | 8 | 6,148 | 3,886 h |
+| Spoken Global MMLU (multiple-choice QA) | Global MMLU | 11 | 21,658 | 2,161 h |
+| Spoken CVQA (visual multiple-choice QA) | CVQA | 8 | 7,641 | 401 h |
+| Spoken CrossSum (article summarization) | CrossSum | 9 | 6,616 | 4,143 h |
 | Spoken SAMSum (dialogue summarization) | SAMSum | English | 4,437 dialogues × 25 voice pairs | 1,227 h |
-| **Total** | | 10 | 440,472 recordings | **7,516 h** |
+| **Total** | | 11 | 470,062 recordings | **7,932 h** |
 
 Spoken Global MMLU is built from
 [`CohereLabs/Global-MMLU`](https://huggingface.co/datasets/CohereLabs/Global-MMLU),
-filtered to its culturally annotated subset (1,969 questions per language).
+filtered to its culturally annotated subset (1,969 questions per language; 1,968 in `zht`).
 See [`docs/datasheet.md`](docs/datasheet.md) for composition, collection and limitations.
 
 ## Installation
@@ -113,7 +115,8 @@ row["id"], row["speaker_id"], row["question"], row["choices"], row["answer"]
 samples, sample_rate = audio_of(row).decode()   # the full spoken prompt
 ```
 
-Splits are language codes (`en zh ko ja hi pt es de fr it`). One row is one item read
+Splits are language codes (`en zhs zht ko ja hi pt es de fr it`; `zhs` is Simplified and
+`zht` Traditional Chinese). One row is one item read
 by one speaker (`samsum`: one dialogue read by one female–male voice pair); rows that
 share an `id` are the same item in different voices. The audio already contains the
 whole spoken input — for multiple choice, the question and the four options.
@@ -212,7 +215,8 @@ assumption; [`docs/metrics.md`](docs/metrics.md) lists what was verified for the
 
 [`construction/`](construction/) is a reference implementation of the pipeline that
 produced the audio: voice-cloned synthesis with Chatterbox for multiple-choice items,
-long articles and two-voice dialogues; an ASR gate with two recognizers; a
+long articles and two-voice dialogues (the Traditional Chinese split was synthesised with
+F5-TTS, which is not included); an ASR gate with two recognizers; a
 speaker-similarity gate; and regeneration of the recordings that fail. See
 [`construction/README.md`](construction/README.md). Speaker reference recordings are
 not distributed; bring your own, recorded or licensed with consent for voice cloning.
@@ -248,6 +252,7 @@ terms.
 [CrossSum](https://huggingface.co/datasets/csebuetnlp/CrossSum) and
 [SAMSum](https://aclanthology.org/D19-5409/), and on
 [Chatterbox Multilingual TTS](https://huggingface.co/ResembleAI/chatterbox),
+[F5-TTS](https://github.com/SWivid/F5-TTS),
 [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B),
 [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) and
 [w2v-BERT 2.0](https://huggingface.co/facebook/w2v-bert-2.0). We thank their authors.

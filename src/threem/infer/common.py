@@ -9,14 +9,14 @@ from typing import Callable, Optional
 
 from .. import config, data
 from ..models import get_model, model_names
-from ..subsets import paper_ids
+from ..subsets import in_paper, paper_ids
 
 
 def build_parser(description: str, datasets: tuple[str, ...]) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--dataset", required=True, choices=datasets)
     parser.add_argument("--lang", required=True,
-                        help="ISO language code of the split (en, zh, ko, ja, hi, pt, es, de, fr, it), "
+                        help="ISO language code of the split (en, zhs, zht, ko, ja, hi, pt, es, de, fr, it), "
                              "or 'all' for every language of the dataset")
     parser.add_argument("--model", required=True,
                         help=f"registered model name: {', '.join(model_names())}")
@@ -79,6 +79,9 @@ def run(args: argparse.Namespace,
     keep_speakers = {s.strip() for s in args.speakers.split(",")} if args.speakers else None
 
     for lang in languages_of(dataset, args.lang):
+        if args.subset == "paper" and not in_paper(lang):
+            print(f"[skip] {dataset} {lang}: not part of the paper's evaluation (use --subset all)", file=sys.stderr)
+            continue
         path = output_path(args.output_dir, dataset, args.model, lang)
         path.parent.mkdir(parents=True, exist_ok=True)
         done = load_done(path)

@@ -16,7 +16,7 @@ def build_parser(description: str, datasets: tuple[str, ...]) -> argparse.Argume
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--dataset", required=True, choices=datasets)
     parser.add_argument("--lang", required=True,
-                        help="ISO language code of the split (en, zhs, zht, ko, ja, hi, pt, es, de, fr, it), "
+                        help="ISO language code of the split (en, zhs, zht, ko, ja, hi, pt, es, de, fr, it, ru), "
                              "or 'all' for every language of the dataset")
     parser.add_argument("--model", required=True,
                         help=f"registered model name: {', '.join(model_names())}")

@@ -21,6 +21,7 @@ class ResourceTest(unittest.TestCase):
             self.assertEqual(len(paper_ids("global_mmlu", lang)), 1000)
         self.assertEqual(sum(len(paper_ids("crosssum", lang)) for lang in evaluated("crosssum")), 2173)
         self.assertFalse(in_paper("zht"))
+        self.assertFalse(in_paper("ru"))
         self.assertEqual(len(paper_ids("samsum", "en")), 300)
         self.assertIsNone(paper_ids("cvqa", "en"))
 
@@ -39,6 +40,7 @@ class ResourceTest(unittest.TestCase):
         self.assertIn('MUST be "Answer: $LETTER$"', prompts.mcqa_prompt())
         self.assertIn("1. Output Language: Chinese_Simplified\n", prompts.crosssum_prompt("zhs"))
         self.assertIn("1. Output Language: Chinese_Traditional\n", prompts.crosssum_prompt("zht"))
+        self.assertIn("1. Output Language: Russian\n", prompts.crosssum_prompt("ru"))
         prompt = prompts.samsum_prompt("Amanda: I baked cookies.\nJerry: Sure!\nAmanda: See you")
         self.assertIn("The speakers in this conversation are: Amanda and Jerry.\n\nBased on", prompt)
 

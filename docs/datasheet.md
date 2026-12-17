@@ -16,16 +16,17 @@ set; it is not intended as training data.
 
 | Subset | Task | Languages | Items | Realisations per item | Recordings | Hours |
 |---|---|---:|---:|---|---:|---:|
-| `global_mmlu` | multiple-choice QA | 11 | 21,658 (1,969 per language; 1,968 in `zht`) | 10 speakers | 216,567 | 2,161 |
-| `cvqa` | visual multiple-choice QA | 8 | 7,641 | 10 speakers | 76,410 | 401 |
-| `crosssum` | article summarization | 9 | 6,616 | 10 speakers | 66,160 | 4,143 |
+| `global_mmlu` | multiple-choice QA | 12 | 22,658 (1,969 per language; 1,968 in `zht`, 1,000 in `ru`) | 10 speakers | 226,567 | 2,262 |
+| `cvqa` | visual multiple-choice QA | 9 | 7,841 | 10 speakers | 78,410 | 411 |
+| `crosssum` | article summarization | 10 | 6,916 | 10 speakers | 69,160 | 4,300 |
 | `samsum` | dialogue summarization | 1 (English) | 4,437 dialogues | 25 female–male voice pairs | 110,925 | 1,227 |
-| **Total** | | 11 | 40,352 | | 470,062 | 7,932 |
+| **Total** | | 12 | 41,852 | | 485,062 | 8,200 |
 
 Languages: English, Chinese (Simplified and Traditional), Korean, Japanese, Hindi,
-Portuguese, Spanish, German, French, Italian (`en zhs zht ko ja hi pt es de fr it`).
-Traditional Chinese (`zht`) was added after the paper's evaluation: it has no leaderboard
-scores and is not in the paper subset. Each language has 10
+Portuguese, Spanish, German, French, Italian, Russian (`en zhs zht ko ja hi pt es de fr it ru`).
+Traditional Chinese (`zht`) and Russian (`ru`) were added after the paper's evaluation: they
+are in the leaderboard but not in the paper subset. Russian has 1,000 Global MMLU questions,
+200 CVQA questions and 300 CrossSum articles, and its speakers have no attribute annotation yet. Each language has 10
 designated speakers (5 female, 5 male), and the same 10 voices read every task of
 that language. A `speakers` subset holds one row of coarse attributes per speaker.
 

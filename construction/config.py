@@ -43,6 +43,8 @@ LANGUAGES = {
 # synthesised with F5-TTS rather than Chatterbox and transcribed with Qwen3-ASR only; that
 # synthesis is not part of this reference implementation.
 RELEASE_SPLIT_LANGUAGE = {"zhs": "zh", "zht": "zh"}
+# Russian (``ru``) was added in 2026-12 with Chatterbox; its number verbalisation and its item-level
+# regeneration rule are not part of this reference implementation.
 
 # Languages scored on characters (CER); every other language is scored on words (WER).
 CER_LANGUAGES = frozenset(iso for iso, lang in LANGUAGES.items() if lang.metric == "cer")

@@ -18,9 +18,9 @@ DATASETS = MCQA_DATASETS + SUMMARIZATION_DATASETS
 # Splits (language codes) per subset, in the order of the dataset card. Chinese has two splits:
 # ``zhs`` (Simplified) and ``zht`` (Traditional).
 DATASET_LANGUAGES = {
-    "global_mmlu": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "de", "fr", "it"),
-    "cvqa": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es"),
-    "crosssum": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "fr"),
+    "global_mmlu": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "de", "fr", "it", "ru"),
+    "cvqa": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "ru"),
+    "crosssum": ("en", "zhs", "zht", "ko", "ja", "hi", "pt", "es", "fr", "ru"),
     "samsum": ("en",),
 }
 
@@ -30,6 +30,7 @@ LANGUAGE_NAMES = {
     "en": "English",
     "zhs": "Chinese_Simplified",
     "zht": "Chinese_Traditional",
+    "ru": "Russian",
     "ja": "Japanese",
     "ko": "Korean",
     "es": "Spanish",

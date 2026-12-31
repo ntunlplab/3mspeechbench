@@ -12,7 +12,7 @@ Qwen3-Omni 30B,global_mmlu,de,accuracy,79.4471
 Qwen3-Omni 30B,global_mmlu,fr,accuracy,81.4211
 Qwen3-Omni 30B,global_mmlu,it,accuracy,80.9148
 Qwen3-Omni 30B,global_mmlu,ru,accuracy,76.851
-Voxtral Small 24B,global_mmlu,average,accuracy,64.5727
+Voxtral Small 24B,global_mmlu,average,accuracy,64.9627
 Voxtral Small 24B,global_mmlu,en,accuracy,80.1089
 Voxtral Small 24B,global_mmlu,zhs,accuracy,52.8459
 Voxtral Small 24B,global_mmlu,zht,accuracy,51.578
@@ -24,6 +24,7 @@ Voxtral Small 24B,global_mmlu,es,accuracy,73.9468
 Voxtral Small 24B,global_mmlu,de,accuracy,71.9168
 Voxtral Small 24B,global_mmlu,fr,accuracy,74.8978
 Voxtral Small 24B,global_mmlu,it,accuracy,73.7189
+Voxtral Small 24B,global_mmlu,ru,accuracy,69.2525
 Voxtral Mini 3B,global_mmlu,average,accuracy,46.9775
 Voxtral Mini 3B,global_mmlu,en,accuracy,58.083
 Voxtral Mini 3B,global_mmlu,zhs,accuracy,39.857
@@ -89,7 +90,7 @@ Gemma 3n E2B,global_mmlu,de,accuracy,47.7832
 Gemma 3n E2B,global_mmlu,fr,accuracy,47.3003
 Gemma 3n E2B,global_mmlu,it,accuracy,50.3295
 Gemma 3n E2B,global_mmlu,ru,accuracy,43.2151
-Kimi-Audio 7B,global_mmlu,average,accuracy,52.9504
+Kimi-Audio 7B,global_mmlu,average,accuracy,52.779
 Kimi-Audio 7B,global_mmlu,en,accuracy,68.0583
 Kimi-Audio 7B,global_mmlu,zhs,accuracy,56.0299
 Kimi-Audio 7B,global_mmlu,zht,accuracy,56.9752
@@ -101,6 +102,7 @@ Kimi-Audio 7B,global_mmlu,es,accuracy,58.4038
 Kimi-Audio 7B,global_mmlu,de,accuracy,51.9282
 Kimi-Audio 7B,global_mmlu,fr,accuracy,56.2123
 Kimi-Audio 7B,global_mmlu,it,accuracy,57.4324
+Kimi-Audio 7B,global_mmlu,ru,accuracy,50.8941
 Phi-4-MM,global_mmlu,average,accuracy,33.338
 Phi-4-MM,global_mmlu,en,accuracy,49.8364
 Phi-4-MM,global_mmlu,zhs,accuracy,31.9914
@@ -127,7 +129,7 @@ Qwen3-Omni 30B,global_mmlu,de,consistency,85.4672
 Qwen3-Omni 30B,global_mmlu,fr,consistency,87.2519
 Qwen3-Omni 30B,global_mmlu,it,consistency,86.7514
 Qwen3-Omni 30B,global_mmlu,ru,consistency,82.5908
-Voxtral Small 24B,global_mmlu,average,consistency,68.5313
+Voxtral Small 24B,global_mmlu,average,consistency,68.8805
 Voxtral Small 24B,global_mmlu,en,consistency,85.5756
 Voxtral Small 24B,global_mmlu,zhs,consistency,55.358
 Voxtral Small 24B,global_mmlu,zht,consistency,53.0392
@@ -139,6 +141,7 @@ Voxtral Small 24B,global_mmlu,es,consistency,80.0086
 Voxtral Small 24B,global_mmlu,de,consistency,76.8649
 Voxtral Small 24B,global_mmlu,fr,consistency,78.853
 Voxtral Small 24B,global_mmlu,it,consistency,78.2846
+Voxtral Small 24B,global_mmlu,ru,consistency,72.7213
 Voxtral Mini 3B,global_mmlu,average,consistency,53.3865
 Voxtral Mini 3B,global_mmlu,en,consistency,66.1506
 Voxtral Mini 3B,global_mmlu,zhs,consistency,45.9884
@@ -204,7 +207,7 @@ Gemma 3n E2B,global_mmlu,de,consistency,50.7836
 Gemma 3n E2B,global_mmlu,fr,consistency,51.7857
 Gemma 3n E2B,global_mmlu,it,consistency,54.9182
 Gemma 3n E2B,global_mmlu,ru,consistency,46.4385
-Kimi-Audio 7B,global_mmlu,average,consistency,64.2204
+Kimi-Audio 7B,global_mmlu,average,consistency,63.9177
 Kimi-Audio 7B,global_mmlu,en,consistency,80.2124
 Kimi-Audio 7B,global_mmlu,zhs,consistency,68.9497
 Kimi-Audio 7B,global_mmlu,zht,consistency,68.5498
@@ -216,6 +219,7 @@ Kimi-Audio 7B,global_mmlu,es,consistency,67.8386
 Kimi-Audio 7B,global_mmlu,de,consistency,62.4251
 Kimi-Audio 7B,global_mmlu,fr,consistency,67.2738
 Kimi-Audio 7B,global_mmlu,it,consistency,66.1047
+Kimi-Audio 7B,global_mmlu,ru,consistency,60.5884
 Phi-4-MM,global_mmlu,average,consistency,46.8778
 Phi-4-MM,global_mmlu,en,consistency,60.6528
 Phi-4-MM,global_mmlu,zhs,consistency,43.6122
@@ -360,7 +364,7 @@ Qwen3-Omni 30B,crosssum,pt,bertscore,88.2163
 Qwen3-Omni 30B,crosssum,es,bertscore,88.2059
 Qwen3-Omni 30B,crosssum,fr,bertscore,88.5641
 Qwen3-Omni 30B,crosssum,ru,bertscore,88.512
-Voxtral Small 24B,crosssum,average,bertscore,89.4191
+Voxtral Small 24B,crosssum,average,bertscore,89.4493
 Voxtral Small 24B,crosssum,en,bertscore,89.1571
 Voxtral Small 24B,crosssum,zhs,bertscore,89.6666
 Voxtral Small 24B,crosssum,zht,bertscore,89.5585
@@ -370,6 +374,7 @@ Voxtral Small 24B,crosssum,hi,bertscore,89.345
 Voxtral Small 24B,crosssum,pt,bertscore,89.1243
 Voxtral Small 24B,crosssum,es,bertscore,89.2154
 Voxtral Small 24B,crosssum,fr,bertscore,89.4951
+Voxtral Small 24B,crosssum,ru,bertscore,89.7204
 Voxtral Mini 3B,crosssum,average,bertscore,88.7446
 Voxtral Mini 3B,crosssum,en,bertscore,88.8521
 Voxtral Mini 3B,crosssum,zhs,bertscore,88.9621
@@ -425,7 +430,7 @@ Gemma 3n E2B,crosssum,pt,bertscore,87.7496
 Gemma 3n E2B,crosssum,es,bertscore,87.7319
 Gemma 3n E2B,crosssum,fr,bertscore,88.1787
 Gemma 3n E2B,crosssum,ru,bertscore,88.1674
-Kimi-Audio 7B,crosssum,average,bertscore,88.2728
+Kimi-Audio 7B,crosssum,average,bertscore,88.3173
 Kimi-Audio 7B,crosssum,en,bertscore,89.162
 Kimi-Audio 7B,crosssum,zhs,bertscore,89.0444
 Kimi-Audio 7B,crosssum,zht,bertscore,88.7809
@@ -435,6 +440,7 @@ Kimi-Audio 7B,crosssum,hi,bertscore,87.1878
 Kimi-Audio 7B,crosssum,pt,bertscore,89.0446
 Kimi-Audio 7B,crosssum,es,bertscore,88.8318
 Kimi-Audio 7B,crosssum,fr,bertscore,89.0857
+Kimi-Audio 7B,crosssum,ru,bertscore,88.7172
 Phi-4-MM,crosssum,average,bertscore,87.4722
 Phi-4-MM,crosssum,en,bertscore,88.6418
 Phi-4-MM,crosssum,zhs,bertscore,88.9243
@@ -457,7 +463,7 @@ Qwen3-Omni 30B,crosssum,pt,consistency,37.9191
 Qwen3-Omni 30B,crosssum,es,consistency,40.4955
 Qwen3-Omni 30B,crosssum,fr,consistency,40.3757
 Qwen3-Omni 30B,crosssum,ru,consistency,37.1036
-Voxtral Small 24B,crosssum,average,consistency,48.4823
+Voxtral Small 24B,crosssum,average,consistency,48.2777
 Voxtral Small 24B,crosssum,en,consistency,53.8694
 Voxtral Small 24B,crosssum,zhs,consistency,46.5583
 Voxtral Small 24B,crosssum,zht,consistency,47.2199
@@ -467,6 +473,7 @@ Voxtral Small 24B,crosssum,hi,consistency,47.1831
 Voxtral Small 24B,crosssum,pt,consistency,49.4988
 Voxtral Small 24B,crosssum,es,consistency,52.8167
 Voxtral Small 24B,crosssum,fr,consistency,50.7984
+Voxtral Small 24B,crosssum,ru,consistency,46.4362
 Voxtral Mini 3B,crosssum,average,consistency,40.6403
 Voxtral Mini 3B,crosssum,en,consistency,44.3588
 Voxtral Mini 3B,crosssum,zhs,consistency,36.4298
@@ -522,7 +529,7 @@ Gemma 3n E2B,crosssum,pt,consistency,32.009
 Gemma 3n E2B,crosssum,es,consistency,33.4714
 Gemma 3n E2B,crosssum,fr,consistency,33.3564
 Gemma 3n E2B,crosssum,ru,consistency,27.6138
-Kimi-Audio 7B,crosssum,average,consistency,40.26
+Kimi-Audio 7B,crosssum,average,consistency,39.6207
 Kimi-Audio 7B,crosssum,en,consistency,46.3989
 Kimi-Audio 7B,crosssum,zhs,consistency,45.9656
 Kimi-Audio 7B,crosssum,zht,consistency,48.219
@@ -532,6 +539,7 @@ Kimi-Audio 7B,crosssum,hi,consistency,30.6418
 Kimi-Audio 7B,crosssum,pt,consistency,40.1326
 Kimi-Audio 7B,crosssum,es,consistency,44.1457
 Kimi-Audio 7B,crosssum,fr,consistency,40.7877
+Kimi-Audio 7B,crosssum,ru,consistency,33.8673
 Phi-4-MM,crosssum,average,consistency,31.6424
 Phi-4-MM,crosssum,en,consistency,39.5102
 Phi-4-MM,crosssum,zhs,consistency,42.1867
@@ -554,7 +562,7 @@ Qwen3-Omni 30B,crosssum,pt,rouge1,23.7414
 Qwen3-Omni 30B,crosssum,es,rouge1,26.4057
 Qwen3-Omni 30B,crosssum,fr,rouge1,27.4213
 Qwen3-Omni 30B,crosssum,ru,rouge1,16.9979
-Voxtral Small 24B,crosssum,average,rouge1,33.3856
+Voxtral Small 24B,crosssum,average,rouge1,32.0366
 Voxtral Small 24B,crosssum,en,rouge1,27.6156
 Voxtral Small 24B,crosssum,zhs,rouge1,35.4347
 Voxtral Small 24B,crosssum,zht,rouge1,34.4354
@@ -564,6 +572,7 @@ Voxtral Small 24B,crosssum,hi,rouge1,29.358
 Voxtral Small 24B,crosssum,pt,rouge1,27.5391
 Voxtral Small 24B,crosssum,es,rouge1,31.057
 Voxtral Small 24B,crosssum,fr,rouge1,31.8806
+Voxtral Small 24B,crosssum,ru,rouge1,20.9164
 Voxtral Mini 3B,crosssum,average,rouge1,28.0879
 Voxtral Mini 3B,crosssum,en,rouge1,25.971
 Voxtral Mini 3B,crosssum,zhs,rouge1,31.4071
@@ -619,7 +628,7 @@ Gemma 3n E2B,crosssum,pt,rouge1,21.0495
 Gemma 3n E2B,crosssum,es,rouge1,23.2163
 Gemma 3n E2B,crosssum,fr,rouge1,24.7429
 Gemma 3n E2B,crosssum,ru,rouge1,15.1141
-Kimi-Audio 7B,crosssum,average,rouge1,24.8677
+Kimi-Audio 7B,crosssum,average,rouge1,23.8747
 Kimi-Audio 7B,crosssum,en,rouge1,27.8578
 Kimi-Audio 7B,crosssum,zhs,rouge1,31.6547
 Kimi-Audio 7B,crosssum,zht,rouge1,22.0092
@@ -629,6 +638,7 @@ Kimi-Audio 7B,crosssum,hi,rouge1,20.1732
 Kimi-Audio 7B,crosssum,pt,rouge1,25.8925
 Kimi-Audio 7B,crosssum,es,rouge1,28.2647
 Kimi-Audio 7B,crosssum,fr,rouge1,28.2695
+Kimi-Audio 7B,crosssum,ru,rouge1,15.6892
 Phi-4-MM,crosssum,average,rouge1,21.4091
 Phi-4-MM,crosssum,en,rouge1,23.5711
 Phi-4-MM,crosssum,zhs,rouge1,31.5342
@@ -651,7 +661,7 @@ Qwen3-Omni 30B,crosssum,pt,rouge2,6.0664
 Qwen3-Omni 30B,crosssum,es,rouge2,7.0205
 Qwen3-Omni 30B,crosssum,fr,rouge2,8.827
 Qwen3-Omni 30B,crosssum,ru,rouge2,4.3346
-Voxtral Small 24B,crosssum,average,rouge2,14.2116
+Voxtral Small 24B,crosssum,average,rouge2,13.4322
 Voxtral Small 24B,crosssum,en,rouge2,8.0539
 Voxtral Small 24B,crosssum,zhs,rouge2,19.193
 Voxtral Small 24B,crosssum,zht,rouge2,18.152
@@ -661,6 +671,7 @@ Voxtral Small 24B,crosssum,hi,rouge2,9.244
 Voxtral Small 24B,crosssum,pt,rouge2,8.5458
 Voxtral Small 24B,crosssum,es,rouge2,9.9441
 Voxtral Small 24B,crosssum,fr,rouge2,12.3764
+Voxtral Small 24B,crosssum,ru,rouge2,7.007
 Voxtral Mini 3B,crosssum,average,rouge2,9.7461
 Voxtral Mini 3B,crosssum,en,rouge2,6.6117
 Voxtral Mini 3B,crosssum,zhs,rouge2,15.2912
@@ -716,7 +727,7 @@ Gemma 3n E2B,crosssum,pt,rouge2,5.1523
 Gemma 3n E2B,crosssum,es,rouge2,5.9723
 Gemma 3n E2B,crosssum,fr,rouge2,7.6411
 Gemma 3n E2B,crosssum,ru,rouge2,3.286
-Kimi-Audio 7B,crosssum,average,rouge2,8.9316
+Kimi-Audio 7B,crosssum,average,rouge2,8.3886
 Kimi-Audio 7B,crosssum,en,rouge2,9.3113
 Kimi-Audio 7B,crosssum,zhs,rouge2,16.9819
 Kimi-Audio 7B,crosssum,zht,rouge2,7.4408
@@ -726,6 +737,7 @@ Kimi-Audio 7B,crosssum,hi,rouge2,4.5165
 Kimi-Audio 7B,crosssum,pt,rouge2,7.672
 Kimi-Audio 7B,crosssum,es,rouge2,8.5076
 Kimi-Audio 7B,crosssum,fr,rouge2,9.7956
+Kimi-Audio 7B,crosssum,ru,rouge2,3.9124
 Phi-4-MM,crosssum,average,rouge2,7.0884
 Phi-4-MM,crosssum,en,rouge2,4.8957
 Phi-4-MM,crosssum,zhs,rouge2,16.2316
@@ -748,7 +760,7 @@ Qwen3-Omni 30B,crosssum,pt,rougeL,15.7539
 Qwen3-Omni 30B,crosssum,es,rougeL,17.4399
 Qwen3-Omni 30B,crosssum,fr,rougeL,18.1606
 Qwen3-Omni 30B,crosssum,ru,rougeL,12.751
-Voxtral Small 24B,crosssum,average,rougeL,24.8354
+Voxtral Small 24B,crosssum,average,rougeL,23.9823
 Voxtral Small 24B,crosssum,en,rougeL,20.2143
 Voxtral Small 24B,crosssum,zhs,rougeL,27.5939
 Voxtral Small 24B,crosssum,zht,rougeL,26.295
@@ -758,6 +770,7 @@ Voxtral Small 24B,crosssum,hi,rougeL,22.8992
 Voxtral Small 24B,crosssum,pt,rougeL,20.1276
 Voxtral Small 24B,crosssum,es,rougeL,22.0947
 Voxtral Small 24B,crosssum,fr,rougeL,23.3929
+Voxtral Small 24B,crosssum,ru,rougeL,16.9496
 Voxtral Mini 3B,crosssum,average,rougeL,20.116
 Voxtral Mini 3B,crosssum,en,rougeL,18.7273
 Voxtral Mini 3B,crosssum,zhs,rougeL,23.2703
@@ -813,7 +826,7 @@ Gemma 3n E2B,crosssum,pt,rougeL,14.2412
 Gemma 3n E2B,crosssum,es,rougeL,15.5994
 Gemma 3n E2B,crosssum,fr,rougeL,16.7627
 Gemma 3n E2B,crosssum,ru,rougeL,11.3888
-Kimi-Audio 7B,crosssum,average,rougeL,18.2155
+Kimi-Audio 7B,crosssum,average,rougeL,17.6219
 Kimi-Audio 7B,crosssum,en,rougeL,20.6399
 Kimi-Audio 7B,crosssum,zhs,rougeL,23.3121
 Kimi-Audio 7B,crosssum,zht,rougeL,16.4073
@@ -823,6 +836,7 @@ Kimi-Audio 7B,crosssum,hi,rougeL,15.3439
 Kimi-Audio 7B,crosssum,pt,rougeL,19.0001
 Kimi-Audio 7B,crosssum,es,rougeL,20.2999
 Kimi-Audio 7B,crosssum,fr,rougeL,20.7331
+Kimi-Audio 7B,crosssum,ru,rougeL,12.7282
 Phi-4-MM,crosssum,average,rougeL,15.4574
 Phi-4-MM,crosssum,en,rougeL,16.9398
 Phi-4-MM,crosssum,zhs,rougeL,23.7202

@@ -1,7 +1,8 @@
-# Datasheet: 3MSpeechBench-Lite
+# Datasheet: 3MSpeechBench and 3MSpeechBench-Lite
 
 A short datasheet for the released data. The dataset card on the Hugging Face Hub
-(<https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite>) is the reference for
+(<https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite>; full release with 50 speakers
+per language: <https://huggingface.co/datasets/ntunlplab/3MSpeechBench>) is the reference for
 fields, per-language counts, speaker attributes and licences; this page summarizes
 what matters for using the data with this repository.
 
@@ -14,21 +15,37 @@ set; it is not intended as training data.
 
 ## Composition
 
+3MSpeechBench-Lite (the 10 evaluation speakers of each language):
+
 | Subset | Task | Languages | Items | Realisations per item | Recordings | Hours |
 |---|---|---:|---:|---|---:|---:|
-| `global_mmlu` | multiple-choice QA | 12 | 22,658 (1,969 per language; 1,968 in `zht`, 1,000 in `ru`) | 10 speakers | 226,567 | 2,262 |
+| `global_mmlu` | multiple-choice QA | 12 | 23,627 (1,969 per language; 1,968 in `zht`) | 10 speakers | 236,270 | 2,353 |
 | `cvqa` | visual multiple-choice QA | 9 | 7,841 | 10 speakers | 78,410 | 411 |
-| `crosssum` | article summarization | 10 | 6,916 | 10 speakers | 69,160 | 4,300 |
+| `crosssum` | article summarization | 10 | 7,436 | 10 speakers | 74,360 | 4,574 |
 | `samsum` | dialogue summarization | 1 (English) | 4,437 dialogues | 25 female–male voice pairs | 110,925 | 1,227 |
-| **Total** | | 12 | 41,852 | | 485,062 | 8,200 |
+| **Total** | | 12 | 43,341 | | 499,965 | 8,565 |
+
+The full release (`ntunlplab/3MSpeechBench`) has the same items read by all 50 speakers of
+each language (600 speakers, 25 female and 25 male per language):
+
+| Subset | Realisations per item | Recordings | Hours |
+|---|---|---:|---:|
+| `global_mmlu` | 50 speakers | 1,181,350 | 11,604 |
+| `cvqa` | 50 speakers | 392,050 | 2,338 |
+| `crosssum` | 50 speakers | 371,800 | 23,258 |
+| `samsum` | 25 female–male voice pairs (as in Lite) | 110,925 | 1,227 |
+| **Total** | | 2,056,125 | 38,427 |
+
+The files of the ten evaluation speakers are identical in both releases; `speakers.csv` of
+the full release marks them (`evaluation_speaker`).
 
 Languages: English, Chinese (Simplified and Traditional), Korean, Japanese, Hindi,
 Portuguese, Spanish, German, French, Italian, Russian (`en zhs zht ko ja hi pt es de fr it ru`).
-Traditional Chinese (`zht`) and Russian (`ru`) were added after the paper's evaluation: they
-are in the leaderboard but not in the paper subset. Russian has 1,000 Global MMLU questions,
-200 CVQA questions and 300 CrossSum articles, and its speakers have no attribute annotation yet. Each language has 10
-designated speakers (5 female, 5 male), and the same 10 voices read every task of
-that language. A `speakers` subset holds one row of coarse attributes per speaker.
+All 12 languages are part of the paper's evaluation. Russian has all 1,969 Global MMLU
+questions, 200 CVQA questions and 820 CrossSum articles. Each language has 10
+evaluation speakers (5 female, 5 male), and the same 10 voices read every task of
+that language. `speakers.csv`, a plain file next to the data (not a subset), holds one row of
+coarse attributes per speaker.
 
 One row is one item read by one speaker (`samsum`: one dialogue read by one voice
 pair). Rows that share an `id` are the same item in different voices. The audio
@@ -82,7 +99,9 @@ speakers or recover their reference recordings, and not to redistribute the audi
 ## Limitations
 
 * All speech is synthetic and does not cover the full variation of human speech.
-* Ten speakers per language is a small sample of a language's speaker population.
+* Ten speakers per language (Lite) or fifty (full release) is a small sample of a language's
+  speaker population. The ten evaluation speakers were chosen after a pilot for low ASR error,
+  so they are not a random sample of the fifty.
 * Content inherits the coverage and biases of the four source datasets.
 * The paper's tables use a subset of the released items (see `docs/metrics.md`).
 

@@ -16,12 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 class ResourceTest(unittest.TestCase):
     def test_paper_subset_sizes(self):
         evaluated = lambda dataset: [lang for lang in config.DATASET_LANGUAGES[dataset] if in_paper(lang)]
-        self.assertEqual(len(evaluated("global_mmlu")), 10)
+        self.assertEqual(len(evaluated("global_mmlu")), 12)
         for lang in evaluated("global_mmlu"):
             self.assertEqual(len(paper_ids("global_mmlu", lang)), 1000)
-        self.assertEqual(sum(len(paper_ids("crosssum", lang)) for lang in evaluated("crosssum")), 2173)
-        self.assertFalse(in_paper("zht"))
-        self.assertFalse(in_paper("ru"))
+        self.assertEqual(sum(len(paper_ids("crosssum", lang)) for lang in evaluated("crosssum")), 2773)
+        self.assertTrue(in_paper("zht"))
+        self.assertTrue(in_paper("ru"))
         self.assertEqual(len(paper_ids("samsum", "en")), 300)
         self.assertIsNone(paper_ids("cvqa", "en"))
 

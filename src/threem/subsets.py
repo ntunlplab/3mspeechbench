@@ -9,9 +9,7 @@ restricts inference and metrics to the evaluated items:
 * ``samsum``: 300 dialogues;
 * ``cvqa``: every released item (no list needed).
 
-Traditional Chinese (``zht``) and Russian (``ru``) were added to the release after the
-paper's evaluation, so they are not part of the paper subset of any dataset; evaluate them
-with ``--subset all``.
+All 12 languages are evaluated, including Traditional Chinese (``zht``) and Russian (``ru``).
 
 The lists live in ``src/threem/resources/paper_subset.json``.
 """
@@ -31,8 +29,8 @@ def _load() -> dict:
         return json.load(handle)
 
 
-# Splits released after the paper's evaluation.
-NOT_IN_PAPER = frozenset({"zht", "ru"})
+# Splits the paper did not evaluate (none: every released language is evaluated).
+NOT_IN_PAPER: frozenset[str] = frozenset()
 
 
 def in_paper(lang: str) -> bool:

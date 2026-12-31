@@ -6,7 +6,7 @@
 <sup>3</sup>AI Research Center (AINTU), National Taiwan University
 <br>\*Equal contribution. ICLR 2027.
 
-[![Paper](https://img.shields.io/badge/Paper-ICLR%202027-b31b1b)](<paper-url>)
+[![Paper](https://img.shields.io/badge/Paper-ICLR%202027-b31b1b)](#citation)
 [![Dataset](https://img.shields.io/badge/Dataset-Hugging%20Face-yellow)](https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite)
 [![Demo](https://img.shields.io/badge/Demo-listen-blue)](https://ntunlplab.github.io/3mspeechbench-demo/)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-results-green)](#leaderboard)

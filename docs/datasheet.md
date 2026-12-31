@@ -30,11 +30,11 @@ each language (600 speakers, 25 female and 25 male per language):
 
 | Subset | Realisations per item | Recordings | Hours |
 |---|---|---:|---:|
-| `global_mmlu` | 50 speakers | 1,181,350 | 11,604 |
-| `cvqa` | 50 speakers | 392,050 | 2,338 |
+| `global_mmlu` | 50 speakers | 1,181,350 | 11,591 |
+| `cvqa` | 50 speakers | 392,050 | 2,277 |
 | `crosssum` | 50 speakers | 371,800 | 23,258 |
 | `samsum` | 25 female–male voice pairs (as in Lite) | 110,925 | 1,227 |
-| **Total** | | 2,056,125 | 38,427 |
+| **Total** | | 2,056,125 | 38,353 |
 
 The files of the ten evaluation speakers are identical in both releases; `speakers.csv` of
 the full release marks them (`evaluation_speaker`).

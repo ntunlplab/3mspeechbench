@@ -22,8 +22,7 @@ set; it is not intended as training data.
 | `global_mmlu` | multiple-choice QA | 12 | 23,627 (1,969 per language; 1,968 in `zht`) | 10 speakers | 236,270 | 2,353 |
 | `cvqa` | visual multiple-choice QA | 9 | 7,841 | 10 speakers | 78,410 | 411 |
 | `crosssum` | article summarization | 10 | 7,436 | 10 speakers | 74,360 | 4,574 |
-| `samsum` | dialogue summarization | 1 (English) | 4,437 dialogues | 25 female–male voice pairs | 110,925 | 1,227 |
-| **Total** | | 12 | 43,341 | | 499,965 | 8,565 |
+| **Total** | | 12 | 38,904 | | 389,040 | 7,338 |
 
 The full release (`ntunlplab/3MSpeechBench`) has the same items read by all 50 speakers of
 each language (600 speakers, 25 female and 25 male per language):
@@ -33,8 +32,15 @@ each language (600 speakers, 25 female and 25 male per language):
 | `global_mmlu` | 50 speakers | 1,181,350 | 11,591 |
 | `cvqa` | 50 speakers | 392,050 | 2,277 |
 | `crosssum` | 50 speakers | 371,800 | 23,258 |
-| `samsum` | 25 female–male voice pairs (as in Lite) | 110,925 | 1,227 |
-| **Total** | | 2,056,125 | 38,353 |
+| **Total** | | 1,945,200 | 37,126 |
+
+Spoken SAMSum (4,437 English dialogues, each read by the 25 female–male pairings of the ten
+evaluation voices; 110,925 recordings, 1,227 h) is part of the paper's evaluation but is not
+released: its licence (CC BY-NC-ND 4.0) does not allow sharing adaptations, and whether
+synthesized speech counts as one is unsettled, so the audio is withheld until the SAMSum
+authors agree. The synthesis code and the dialogue IDs
+(`construction/samsum_dialogue_ids.csv`) are in this repository; the dialogues are not
+redistributed.
 
 The files of the ten evaluation speakers are identical in both releases; `speakers.csv` of
 the full release marks them (`evaluation_speaker`).
@@ -47,8 +53,7 @@ evaluation speakers (5 female, 5 male), and the same 10 voices read every task o
 that language. `speakers.csv`, a plain file next to the data (not a subset), holds one row of
 coarse attributes per speaker.
 
-One row is one item read by one speaker (`samsum`: one dialogue read by one voice
-pair). Rows that share an `id` are the same item in different voices. The audio
+One row is one item read by one speaker. Rows that share an `id` are the same item in different voices. The audio
 contains the complete spoken input: for multiple choice, the question followed by the
 four options, joined by the spoken English cue words "Question", "Option A" … "Option D".
 
@@ -59,7 +64,7 @@ four options, joined by the spoken English cue words "Question", "Option A" … 
 | `global_mmlu` | [`CohereLabs/Global-MMLU`](https://huggingface.co/datasets/CohereLabs/Global-MMLU) | the culturally annotated questions (CS / CA labels), minus those that cannot be read aloud naturally |
 | `cvqa` | [`afaji/cvqa`](https://huggingface.co/datasets/afaji/cvqa) | questions of the covered languages, with their images |
 | `crosssum` | [`csebuetnlp/CrossSum`](https://huggingface.co/datasets/csebuetnlp/CrossSum) | BBC articles per language with same-language reference summaries |
-| `samsum` | [SAMSum](https://aclanthology.org/D19-5409/) | chats with exactly one female and one male participant |
+| (`samsum`, not released) | [SAMSum](https://aclanthology.org/D19-5409/) | chats with exactly one female and one male participant |
 
 ## Collection process
 
@@ -102,12 +107,16 @@ speakers or recover their reference recordings, and not to redistribute the audi
 * Ten speakers per language (Lite) or fifty (full release) is a small sample of a language's
   speaker population. The ten evaluation speakers were chosen after a pilot for low ASR error,
   so they are not a random sample of the fifty.
-* Content inherits the coverage and biases of the four source datasets.
+* Content inherits the coverage and biases of the source datasets.
 * The paper's tables use a subset of the released items (see `docs/metrics.md`).
 
 ## Licences
 
-The code in this repository is Apache-2.0. The data follows its sources: Global MMLU
-Apache-2.0; CVQA per item (see `image_license`); CrossSum CC BY-NC-SA 4.0; SAMSum
-CC BY-NC-ND 4.0. The benchmark as a whole is released for non-commercial research use;
-the dataset card has the authoritative terms.
+The code in this repository is Apache-2.0. Source texts and images keep the licences of
+their sources: Global MMLU Apache-2.0; CVQA per item (see `image_license`); CrossSum
+CC BY-NC-SA 4.0. The synthesized audio is released for non-commercial research use, the
+CrossSum audio under CC BY-NC-SA 4.0. The SAMSum audio (source licence CC BY-NC-ND 4.0) is
+not released until the SAMSum authors agree. The access terms protect the privacy and
+personality rights of the speakers, which the source licences do not cover. Speakers can
+ask for their recordings to be removed (weisl@nlg.csie.ntu.edu.tw,
+ylliao@nlg.csie.ntu.edu.tw). The dataset card has the authoritative terms.

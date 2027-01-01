@@ -99,6 +99,10 @@ def load_split(dataset: str, lang: str, streaming: bool = True, columns: Optiona
     from datasets import Audio, Image, load_dataset
 
     local_root = os.environ.get("THREEM_DATA_DIR")
+    if dataset == "samsum" and not local_root:
+        raise ValueError("samsum is not on the Hub: its audio is withheld until the SAMSum authors agree. Synthesize "
+                         "it with construction/tts_dialogue.py (dialogue IDs in construction/samsum_dialogue_ids.csv) "
+                         "and set THREEM_DATA_DIR to the folder with samsum/en/*.parquet.")
     if local_root:
         files = sorted(str(p) for p in (Path(local_root) / dataset / lang).glob("*.parquet"))
         if not files:

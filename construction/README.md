@@ -66,9 +66,12 @@ tts_dialogue.py  {"dialogue_id": "...", "id": "<dialogue_id>_<turn index>", "gen
 ```
 
 Preparing these files from the source datasets (`CohereLabs/Global-MMLU`, CVQA, CrossSum,
-SAMSum) is not part of this directory. For SAMSum the release keeps dialogues with
+SAMSum) is not part of this directory. For SAMSum the benchmark keeps dialogues with
 exactly one male and one female participant and merges consecutive utterances of the
-same participant into one turn.
+same participant into one turn. The SAMSum audio is not released (CC BY-NC-ND 4.0; withheld
+until the SAMSum authors agree): `samsum_dialogue_ids.csv` lists the 4,437 dialogue IDs
+(`dialogue_id` as in the SAMSum corpus, its original split, and `paper_subset` = 1 for the
+300 dialogues of the paper's tables), so the audio can be synthesized with `tts_dialogue.py`.
 
 Reference clips: `<speakers-dir>/<lang>/<speaker>.wav`, `<lang>` being the ISO code.
 

@@ -39,8 +39,16 @@ paper's evaluation, and the leaderboard below is the paper's overview table.
 | Spoken Global MMLU (multiple-choice QA) | Global MMLU | 12 | 23,627 | 2,353 h |
 | Spoken CVQA (visual multiple-choice QA) | CVQA | 9 | 7,841 | 411 h |
 | Spoken CrossSum (article summarization) | CrossSum | 10 | 7,436 | 4,574 h |
-| Spoken SAMSum (dialogue summarization) | SAMSum | English | 4,437 dialogues × 25 voice pairs | 1,227 h |
-| **Total** | | 12 | 499,965 recordings | **8,565 h** |
+| Spoken SAMSum (dialogue summarization) | SAMSum | English | 4,437 dialogues × 25 voice pairs | not released |
+| **Total released** | | 12 | 389,040 recordings | **7,338 h** |
+
+Spoken SAMSum is part of the paper's evaluation, but its recordings are not released: the
+SAMSum licence (CC BY-NC-ND 4.0) does not allow sharing adaptations, and whether synthesized
+speech counts as one is unsettled, so the audio is withheld until the SAMSum authors agree.
+The synthesis code is in [`construction/`](construction/) (`tts_dialogue.py`) and the
+4,437 dialogue IDs, with the 300 used in the paper's tables, are in
+[`construction/samsum_dialogue_ids.csv`](construction/samsum_dialogue_ids.csv); the dialogues
+themselves are not redistributed.
 
 Spoken Global MMLU is built from
 [`CohereLabs/Global-MMLU`](https://huggingface.co/datasets/CohereLabs/Global-MMLU),
@@ -51,10 +59,10 @@ See [`docs/datasheet.md`](docs/datasheet.md) for composition, collection and lim
 
 The full release, [`ntunlplab/3MSpeechBench`](https://huggingface.co/datasets/ntunlplab/3MSpeechBench),
 has all 50 speakers of every language (600 speakers, 25 female and 25 male per language):
-the same 43,341 items in 2,056,125 recordings and 38,353 hours of speech. Its files for the
-ten evaluation speakers are identical to 3MSpeechBench-Lite, and its `speakers.csv` marks
-them (`evaluation_speaker`). `samsum` is the same in both (it has the ten evaluation voices
-only). The code reads either repository:
+the same 38,904 items in 1,945,200 recordings and 37,126 hours of speech (SAMSum is not
+released in either). Its files for the ten evaluation speakers are identical to
+3MSpeechBench-Lite, and its `speakers.csv` marks them (`evaluation_speaker`). The code reads
+either repository:
 
 ```bash
 export THREEM_HF_REPO=ntunlplab/3MSpeechBench
@@ -113,8 +121,8 @@ The data is a gated dataset on the Hugging Face Hub:
 The full release with all 50 speakers per language is
 [`ntunlplab/3MSpeechBench`](https://huggingface.co/datasets/ntunlplab/3MSpeechBench) (same
 schema); set `THREEM_HF_REPO=ntunlplab/3MSpeechBench` to read it instead.
-Request access on the dataset page (the terms restrict use to non-commercial research
-and prohibit training voice-cloning systems), then log in:
+Request access on the dataset page (requests are reviewed manually; the terms restrict use
+to non-commercial research and prohibit training voice-cloning systems), then log in:
 
 ```bash
 huggingface-cli login
@@ -125,7 +133,7 @@ The code streams rows from the Hub; nothing has to be downloaded by hand.
 ```python
 from threem.data import load_split, audio_of
 
-rows = load_split("global_mmlu", "en")          # configs: global_mmlu, cvqa, crosssum, samsum
+rows = load_split("global_mmlu", "en")          # configs: global_mmlu, cvqa, crosssum
 row = next(iter(rows))
 row["id"], row["speaker_id"], row["question"], row["choices"], row["answer"]
 samples, sample_rate = audio_of(row).decode()   # the full spoken prompt
@@ -133,13 +141,13 @@ samples, sample_rate = audio_of(row).decode()   # the full spoken prompt
 
 Splits are language codes (`en zhs zht ko ja hi pt es de fr it ru`; `zhs` is Simplified and
 `zht` Traditional Chinese). One row is one item read
-by one speaker (`samsum`: one dialogue read by one female–male voice pair); rows that
-share an `id` are the same item in different voices. The audio already contains the
+by one speaker; rows that share an `id` are the same item in different voices. The audio already contains the
 whole spoken input — for multiple choice, the question and the four options.
 
 Environment variables: `THREEM_HF_REPO` selects another dataset repository;
 `THREEM_DATA_DIR` reads a local copy with the published layout
-(`<subset>/<lang>/*.parquet`) instead of the Hub.
+(`<subset>/<lang>/*.parquet`) instead of the Hub; this is also how `samsum` is read after
+synthesizing it yourself.
 
 ## Evaluate a model
 
@@ -256,11 +264,17 @@ and explains how to submit results to the leaderboard.
 
 ## License and acknowledgements
 
-The code is released under the [Apache License 2.0](LICENSE). The data follows the
-licences of its sources (Global MMLU: Apache-2.0; CrossSum: CC BY-NC-SA 4.0; SAMSum:
-CC BY-NC-ND 4.0; CVQA: per item) and is released for non-commercial research use; the
-[dataset card](https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite) has the
-terms.
+The code is released under the [Apache License 2.0](LICENSE). Source texts and images keep
+the licences of their sources (Global MMLU: Apache-2.0; CrossSum: CC BY-NC-SA 4.0; CVQA:
+per item). The synthesized audio is released for non-commercial research use, the CrossSum
+audio under CC BY-NC-SA 4.0; the SAMSum audio (source licence CC BY-NC-ND 4.0) is not
+released until the SAMSum authors agree. The access terms on the
+[dataset card](https://huggingface.co/datasets/ntunlplab/3MSpeechBench-Lite) protect the
+privacy and personality rights of the speakers, which the source licences do not cover. We
+ask users to refer others to the gated repository instead of re-hosting the audio, so that
+removal requests can be honored: a speaker who wants their voice removed can write to
+weisl@nlg.csie.ntu.edu.tw or ylliao@nlg.csie.ntu.edu.tw, and their recordings will be
+deleted from the release.
 
 3MSpeechBench builds on
 [Global MMLU](https://huggingface.co/datasets/CohereLabs/Global-MMLU),

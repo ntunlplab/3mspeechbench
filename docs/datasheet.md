@@ -32,7 +32,7 @@ each language (600 speakers, 25 female and 25 male per language):
 | `global_mmlu` | 50 speakers | 1,181,350 | 11,591 |
 | `cvqa` | 50 speakers | 392,050 | 2,277 |
 | `crosssum` | 50 speakers | 371,800 | 23,258 |
-| **Total** | | 1,945,200 | 37,126 |
+| **Total** | | 1,945,200 | 37,125 |
 
 Spoken SAMSum (4,437 English dialogues, each read by the 25 female–male pairings of the ten
 evaluation voices; 110,925 recordings, 1,227 h) is part of the paper's evaluation but is not

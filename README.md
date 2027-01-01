@@ -59,7 +59,7 @@ See [`docs/datasheet.md`](docs/datasheet.md) for composition, collection and lim
 
 The full release, [`ntunlplab/3MSpeechBench`](https://huggingface.co/datasets/ntunlplab/3MSpeechBench),
 has all 50 speakers of every language (600 speakers, 25 female and 25 male per language):
-the same 38,904 items in 1,945,200 recordings and 37,126 hours of speech (SAMSum is not
+the same 38,904 items in 1,945,200 recordings and 37,125 hours of speech (SAMSum is not
 released in either). Its files for the ten evaluation speakers are identical to
 3MSpeechBench-Lite, and its `speakers.csv` marks them (`evaluation_speaker`). The code reads
 either repository:
